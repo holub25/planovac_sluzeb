@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from datetime import date, timedelta
 
 def nacti_konfiguraci(cesta):
     with cesta.open(encoding="utf-8") as soubor:
@@ -7,6 +8,32 @@ def nacti_konfiguraci(cesta):
 
     if not isinstance(konfigurace, dict):
         raise ValueError("Konfigurace musi byt JSON objekt.")
+
+    datum_od = konfigurace.get("datum_od")
+
+    if not isinstance(datum_od, str):
+        raise ValueError("Datum od musi byt text ve formatu RRRR-MM-DD.")
+
+    try:
+        zacatek = date.fromisoformat(datum_od)
+    except ValueError:
+        raise ValueError("Neplatne datum od. Pouzij format RRRR-MM-DD.")
+
+    if zacatek.isoformat() != datum_od:
+        raise ValueError("Datum od musi mit format RRRR-MM-DD.")
+
+    pocet_dnu = konfigurace.get("pocet_dnu")
+
+    if type(pocet_dnu) is not int or pocet_dnu < 1:
+        raise ValueError("Pocet dnu musi byt kladne cele cislo.")
+
+    dny = []
+
+    for posun in range(pocet_dnu):
+        den = zacatek + timedelta(days=posun)
+        dny.append(den.isoformat())
+
+    konfigurace["dny"] = dny
 
     for polozka in ("lekari", "dny"):
         hodnoty = konfigurace.get(polozka)

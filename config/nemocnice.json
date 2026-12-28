@@ -1,8 +1,9 @@
 {
   "lekari": ["Adam", "Barbora", "Cyril"],
-  "dny": ["Pondeli", "Utery"],
+  "datum_od": "2027-01-04",
+  "pocet_dnu": 2,
   "nedostupnost": {
-    "Adam": ["Pondeli"]
+    "Adam": ["2027-01-04"]
   },
   "odpocinek_po_nocni": true
 }
