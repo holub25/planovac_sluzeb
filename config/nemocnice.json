@@ -3,5 +3,6 @@
   "dny": ["Pondeli", "Utery"],
   "nedostupnost": {
     "Adam": ["Pondeli"]
-  }
+  },
+  "odpocinek_po_nocni": true
 }

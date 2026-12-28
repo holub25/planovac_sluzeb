@@ -47,9 +47,16 @@ def nacti_konfiguraci(cesta):
 
     konfigurace["nedostupnost"] = nedostupnost
 
+    odpocinek = konfigurace.get("odpocinek_po_nocni", False)
+
+    if not isinstance(odpocinek, bool):
+        raise ValueError("Odpocinek po nocni musi byt true nebo false.")
+
+    konfigurace["odpocinek_po_nocni"] = odpocinek
+
     return konfigurace
 
-def najdi_rozpisy(lekari, dny, nedostupnost):
+def najdi_rozpisy(lekari, dny, nedostupnost, odpocinek_po_nocni):
     rozpisy = []
     rozpracovany = []
 
@@ -68,6 +75,10 @@ def najdi_rozpisy(lekari, dny, nedostupnost):
 
             if je_nocni and rozpracovany[-1] == lekar:
                 continue
+
+            if odpocinek_po_nocni and not je_nocni and index_dne > 0:
+                if rozpracovany[-1] == lekar:
+                    continue
 
             rozpracovany.append(lekar)
             dopln_sluzbu()
@@ -96,7 +107,7 @@ def main():
     lekari = konfigurace["lekari"]
     dny = konfigurace["dny"]
 
-    rozpisy = najdi_rozpisy(lekari, dny, konfigurace["nedostupnost"])
+    rozpisy = najdi_rozpisy(lekari, dny, konfigurace["nedostupnost"],konfigurace["odpocinek_po_nocni"])
 
     print(f"Pocet nalezenych rozpisu: {len(rozpisy)}")
 
