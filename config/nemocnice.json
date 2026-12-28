@@ -2,8 +2,10 @@
   "lekari": ["Adam", "Barbora", "Cyril"],
   "datum_od": "2027-01-04",
   "pocet_dnu": 2,
-  "nedostupnost": {
-    "Adam": ["2027-01-04"]
+  "nedostupnost": {},
+  "odpocinek_po_nocni": true,
+  "povolene_sluzby": {
+    "Cyril": ["nocni"]
   },
-  "odpocinek_po_nocni": true
+  "jen_pracovni_dny": ["Barbora"]
 }
