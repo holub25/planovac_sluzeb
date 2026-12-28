@@ -1,7 +1,7 @@
 {
   "lekari": ["Adam", "Barbora", "Cyril"],
   "datum_od": "2027-01-04",
-  "pocet_dnu": 2,
+  "pocet_dnu": 20,
   "obsazeni": {
     "denni": 1,
     "nocni": 1
@@ -11,7 +11,7 @@
   "povolene_sluzby": {},
   "jen_pracovni_dny": [],
   "pocet_procesu": 2,
-  "rezim": "limit",
+  "rezim": "vse",
   "limit_reseni": 5,
   "timeout_s": 15,
   "kvalifikace": {},

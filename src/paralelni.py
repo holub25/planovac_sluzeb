@@ -7,9 +7,9 @@ import json
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
-
 from hledani import najdi_rozpisy
 from pravidla import muze_slouzit, skupina_vyhovuje
+from zaznamy import vytvor_logger, zavri_logger
 
 
 class UkonceniHledani(Exception):
@@ -39,6 +39,7 @@ def spocitej_vetev(
     pocet = 0
     uzly = 0
     priklad = None
+    zaznam = None
     posledni_hlaseni = time.monotonic()
     pid = os.getpid()
 
@@ -65,6 +66,11 @@ def spocitej_vetev(
             "pocet": pocet,
             "uzly": uzly,
         }
+        if zaznam is not None:
+            zaznam.info(
+                "Stav=%s, rozpisy=%s, navstivene_uzly=%s",
+                stav, pocet, uzly,
+            )
 
     def over_ukonceni():
         if konec.is_set():
@@ -106,6 +112,13 @@ def spocitej_vetev(
     soubor = None
 
     try:
+        cesta_logu = (
+                Path(slozka_vysledku) / f"uloha_{cislo + 1:04d}.log"
+        )
+        zaznam = vytvor_logger(cesta_logu)
+        zaznam.info("Zahajeni ulohy, prvni skupina=%s", skupina)
+        hlas_stav("pracuje")
+
         soubor = cesta.open("x", encoding="utf-8")
         for rozpis in najdi_rozpisy(
             konfigurace, (skupina,), kontrola
@@ -123,13 +136,13 @@ def spocitej_vetev(
                     konec.set()
                     raise UkonceniHledani()
 
-                zaznam = {
+                zaznam_rozpisu = {
                     "cislo": limity["nalezeno"] + 1,
                     "rozpis": rozpis,
                 }
 
                 soubor.write(
-                    json.dumps(zaznam, ensure_ascii=False) + "\n"
+                    json.dumps(zaznam_rozpisu, ensure_ascii=False) + "\n"
                 )
                 soubor.flush()
 
@@ -146,8 +159,15 @@ def spocitej_vetev(
 
     except UkonceniHledani:
         hlas_stav("zastaveno")
+        if zaznam is not None:
+            zaznam.info(
+                "Duvod zastaveni: %s",
+                limity["duvod"] or "Pozadavek na ukonceni.",
+            )
     except Exception:
         hlas_stav("chyba")
+        if zaznam is not None:
+            zaznam.exception("Chyba pri zpracovani ulohy.")
 
         with zamek:
             if not konec.is_set():
@@ -160,6 +180,9 @@ def spocitej_vetev(
     finally:
         if soubor is not None:
             soubor.close()
+
+        if zaznam is not None:
+            zavri_logger(zaznam)
 
     return {
         "pid": pid,
@@ -181,6 +204,7 @@ class RizeniVypoctu:
         self.zamek = self.spravce.Lock()
         self.executor = None
         self.vysledky = []
+        self.zaznam = None
 
     def spust(self):
         if self.executor is not None:
@@ -220,6 +244,14 @@ class RizeniVypoctu:
             / nazev_behu
         )
         slozka.mkdir(parents=True, exist_ok=False)
+
+        self.zaznam = vytvor_logger(slozka / "aplikace.log")
+        self.zaznam.info(
+            "Priprava behu: rezim=%s, procesy=%s, ulohy=%s",
+            self.konfigurace["rezim"],
+            self.konfigurace["pocet_procesu"],
+            len(ulohy),
+        )
 
         with (slozka / "konfigurace.json").open(
             "w", encoding="utf-8"
@@ -263,12 +295,19 @@ class RizeniVypoctu:
             self.vysledky.append(vysledek)
 
         print(f"Spusteno: {pocet} procesu, {len(ulohy)} uloh.")
+        self.zaznam.info("Vsechny ulohy predany pracovnim procesum.")
 
     def pozastav(self):
         self.beh.clear()
 
+        if self.zaznam is not None:
+            self.zaznam.info("Uzivatel pozadal o pozastaveni.")
+
     def pokracuj(self):
         self.beh.set()
+
+        if self.zaznam is not None:
+            self.zaznam.info("Uzivatel povolil pokracovani.")
 
     def vypis_stav(self):
         if not self.vysledky:
@@ -323,12 +362,24 @@ class RizeniVypoctu:
         return priklady
 
     def zastav(self):
+        if self.zaznam is not None:
+            self.zaznam.info("Pozadavek na ukonceni a uklid vypoctu.")
+
         self.konec.set()
         self.beh.set()
 
-        if self.executor is not None:
-            self.executor.shutdown(wait=True, cancel_futures=True)
-            self.executor = None
+        try:
+            if self.executor is not None:
+                self.executor.shutdown(wait=True, cancel_futures=True)
+                self.executor = None
+        finally:
+            if self.zaznam is not None:
+                self.zaznam.info(
+                    "Uklid dokoncen, prijato rozpisu: %s",
+                    self.limity.get("nalezeno", 0),
+                )
+                zavri_logger(self.zaznam)
+                self.zaznam = None
 
     def zavri(self):
         try:
