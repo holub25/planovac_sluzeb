@@ -71,6 +71,17 @@ Na delsim obdobi bylo overeno:
 - Timeout 15 sekund: zastavil rozbehnute hledani.
 - Spolecny termin se pocita od zahajeni prace prvniho pracovnika.
 
+### Kvalifikace a vztahy
+
+Scenar: sest lekaru, jeden den, tri lekari na kazde sluzbe.
+Adam a Barbora maji chirurgii, ktera je povinna na obou sluzbach.
+
+| Nastaveni | Ocekavano | Pozorovano |
+|---|---:|---:|
+| Pouze kvalifikace | 12 | 12 |
+| Navic Cyril vyzaduje Adama | 6 | 6 |
+| Navic Cyril nesmi slouzit s Danou | 4 | 4 |
+
 ## Aktualni omezeni a rozpracovane casti
 
 - Uchovava se pouze jeden priklad z kazde vetve.
