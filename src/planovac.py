@@ -31,7 +31,7 @@ def main():
 
     rizeni = RizeniVypoctu(konfigurace)
 
-    print("Prikazy: start, stav, pauza, pokracuj, restart, konec")
+    print("Prikazy: start, stav, vysledky, pauza, pokracuj, restart, konec")
 
     try:
         while True:
@@ -45,6 +45,26 @@ def main():
 
             elif prikaz == "stav":
                 rizeni.vypis_stav()
+
+            elif prikaz == "vysledky":
+                try:
+                    priklady = rizeni.vrat_priklady()
+                except Exception as chyba:
+                    print(f"Vysledky nelze nacist: {chyba}")
+                    continue
+
+                if not priklady:
+                    print("Z dokoncenych uloh zatim nejsou dostupne ukazky.")
+                else:
+                    print(
+                        "Ukazky: jeden rozpis z kazde "
+                        "dokoncene vetve, ktera nasla reseni."
+                    )
+
+                    for cislo, rozpis in enumerate(priklady, start=1):
+                        vypis_rozpis(
+                            cislo, rozpis, konfigurace["dny"]
+                        )
 
             elif prikaz == "pauza":
                 rizeni.pozastav()
@@ -63,7 +83,7 @@ def main():
 
             else:
                 print("Neznamy prikaz.")
-                print("Pouzij: start, stav, pauza, pokracuj, restart, konec")
+                print("Pouzij: start, stav, vysledky, pauza, pokracuj, restart, konec")
 
     except (KeyboardInterrupt, EOFError):
         print("\nUkoncuji aplikaci.")

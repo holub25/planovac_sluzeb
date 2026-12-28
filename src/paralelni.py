@@ -256,6 +256,20 @@ class RizeniVypoctu:
                     f"Prohledany vsechny moznosti. Pocet rozpisu: {celkem}"
                 )
 
+    def vrat_priklady(self):
+        priklady = []
+
+        for vysledek in self.vysledky:
+            if not vysledek.done() or vysledek.cancelled():
+                continue
+
+            data = vysledek.result()
+
+            if data["priklad"] is not None:
+                priklady.append(data["priklad"])
+
+        return priklady
+
     def zastav(self):
         self.konec.set()
         self.beh.set()
