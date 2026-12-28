@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from itertools import product
 
 def nacti_konfiguraci(cesta):
     with cesta.open(encoding="utf-8") as soubor:
@@ -32,21 +31,24 @@ def nacti_konfiguraci(cesta):
 
 def najdi_rozpisy(lekari, dny):
     rozpisy = []
+    rozpracovany = []
 
-    for obsazeni in product(lekari, repeat=len(dny) * 2):
-        platny = True
+    def dopln_sluzbu():
+        if len(rozpracovany) == len(dny) * 2:
+            rozpisy.append(tuple(rozpracovany))
+            return
 
-        for index in range(len(dny)):
-            denni = obsazeni[index * 2]
-            nocni = obsazeni[index * 2 + 1]
+        je_nocni = len(rozpracovany) % 2 == 1
 
-            if denni == nocni:
-                platny = False
-                break
+        for lekar in lekari:
+            if je_nocni and rozpracovany[-1] == lekar:
+                continue
 
-        if platny:
-            rozpisy.append(obsazeni)
+            rozpracovany.append(lekar)
+            dopln_sluzbu()
+            rozpracovany.pop()
 
+    dopln_sluzbu()
     return rozpisy
 
 
