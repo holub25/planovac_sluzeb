@@ -127,4 +127,23 @@ def nacti_konfiguraci(cesta):
 
     konfigurace["pocet_procesu"] = pocet_procesu
 
+    rezim = konfigurace.get("rezim", "vse")
+
+    if rezim not in ("vse", "limit", "timeout"):
+        raise ValueError("Rezim musi byt vse, limit nebo timeout.")
+
+    limit = konfigurace.get("limit_reseni", 1)
+
+    if type(limit) is not int or limit < 1:
+        raise ValueError("Limit reseni musi byt kladne cele cislo.")
+
+    timeout = konfigurace.get("timeout_s", 10)
+
+    if type(timeout) is not int or timeout < 1:
+        raise ValueError("Timeout musi byt kladny cely pocet sekund.")
+
+    konfigurace["rezim"] = rezim
+    konfigurace["limit_reseni"] = limit
+    konfigurace["timeout_s"] = timeout
+
     return konfigurace

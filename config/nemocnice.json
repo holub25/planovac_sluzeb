@@ -8,5 +8,8 @@
     "Cyril": ["nocni"]
   },
   "jen_pracovni_dny": ["Barbora"],
-  "pocet_procesu": 2
+  "pocet_procesu": 2,
+  "rezim": "vse",
+  "limit_reseni": 20,
+  "timeout_s": 15
 }

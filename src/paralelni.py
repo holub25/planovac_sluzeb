@@ -23,12 +23,30 @@ def priprav_ulohy(konfigurace):
     return list(combinations(dostupni, pocet))
 
 
-def spocitej_vetev(konfigurace, skupina, cislo, beh, konec, stavy):
+def spocitej_vetev(
+    konfigurace, skupina, cislo, beh, konec, stavy, limity, zamek
+):
     pocet = 0
     uzly = 0
     priklad = None
     posledni_hlaseni = time.monotonic()
     pid = os.getpid()
+
+    if konfigurace["rezim"] == "timeout":
+        with zamek:
+            if limity["termin"] is None:
+                limity["termin"] = (
+                    time.monotonic() + konfigurace["timeout_s"]
+                )
+
+    termin = limity["termin"]
+
+    if termin is not None:
+        print(
+            f"Proces {pid} zahajen, "
+            f"do limitu zbyva {termin - time.monotonic():.2f} s",
+            flush=True,
+        )
 
     def hlas_stav(stav):
         stavy[cislo] = {
@@ -38,22 +56,32 @@ def spocitej_vetev(konfigurace, skupina, cislo, beh, konec, stavy):
             "uzly": uzly,
         }
 
+    def over_ukonceni():
+        if konec.is_set():
+            raise UkonceniHledani()
+
+        termin = limity["termin"]
+
+        if termin is not None and time.monotonic() >= termin:
+            with zamek:
+                if not konec.is_set():
+                    limity["duvod"] = "Vyprsel casovy limit."
+                    konec.set()
+
+            raise UkonceniHledani()
+
     def kontrola():
         nonlocal uzly, posledni_hlaseni
 
-        if konec.is_set():
-            raise UkonceniHledani()
+        over_ukonceni()
 
         if not beh.is_set():
             hlas_stav("pozastaveno")
 
             while not beh.wait(timeout=0.1):
-                if konec.is_set():
-                    raise UkonceniHledani()
+                over_ukonceni()
 
-            if konec.is_set():
-                raise UkonceniHledani()
-
+            over_ukonceni()
             hlas_stav("pracuje")
 
         uzly += 1
@@ -69,15 +97,40 @@ def spocitej_vetev(konfigurace, skupina, cislo, beh, konec, stavy):
         for rozpis in najdi_rozpisy(
             konfigurace, (skupina,), kontrola
         ):
-            pocet += 1
+            over_ukonceni()
 
-            if priklad is None:
-                priklad = rozpis
+            with zamek:
+                if konec.is_set():
+                    raise UkonceniHledani()
+
+                termin = limity["termin"]
+
+                if termin is not None and time.monotonic() >= termin:
+                    limity["duvod"] = "Vyprsel casovy limit."
+                    konec.set()
+                    raise UkonceniHledani()
+
+                limity["nalezeno"] += 1
+                pocet += 1
+
+                if priklad is None:
+                    priklad = rozpis
+
+                if konfigurace["rezim"] == "limit":
+                    if limity["nalezeno"] >= konfigurace["limit_reseni"]:
+                        limity["duvod"] = "Dosazen limit poctu reseni."
+                        konec.set()
 
     except UkonceniHledani:
-        hlas_stav("ukonceno")
+        hlas_stav("zastaveno")
     except Exception:
         hlas_stav("chyba")
+
+        with zamek:
+            if not konec.is_set():
+                limity["duvod"] = "Chyba vypocetniho pracovnika."
+                konec.set()
+
         raise
     else:
         hlas_stav("dokonceno")
@@ -98,6 +151,8 @@ class RizeniVypoctu:
         self.beh = self.spravce.Event()
         self.konec = self.spravce.Event()
         self.stavy = self.spravce.dict()
+        self.limity = self.spravce.dict()
+        self.zamek = self.spravce.Lock()
         self.executor = None
         self.vysledky = []
 
@@ -105,11 +160,23 @@ class RizeniVypoctu:
         if self.executor is not None:
             raise ValueError("Vypocet uz byl spusten. Pouzij restart.")
 
+        print(
+            f"Nactene nastaveni: rezim={self.konfigurace['rezim']}, "
+            f"timeout={self.konfigurace['timeout_s']} sekund"
+        )
+
         ulohy = priprav_ulohy(self.konfigurace)
         self.beh.set()
         self.konec.clear()
         self.stavy.clear()
         self.vysledky = []
+
+        self.limity.clear()
+        self.limity.update({
+            "nalezeno": 0,
+            "termin": None,
+            "duvod": "",
+        })
 
         if not ulohy:
             print("Prvni sluzbu nelze obsadit. Pocet rozpisu: 0.")
@@ -138,6 +205,8 @@ class RizeniVypoctu:
                 self.beh,
                 self.konec,
                 self.stavy,
+                self.limity,
+                self.zamek,
             )
             self.vysledky.append(vysledek)
 
@@ -154,11 +223,7 @@ class RizeniVypoctu:
             print("Neni spusten zadny vypocet.")
             return
 
-        celkem = 0
-
         for cislo, stav in sorted(dict(self.stavy).items()):
-            celkem += stav["pocet"]
-
             print(
                 f"Uloha {cislo + 1}, proces {stav['pid']}: "
                 f"{stav['stav']}, "
@@ -166,7 +231,12 @@ class RizeniVypoctu:
                 f"navstivene uzly {stav['uzly']}"
             )
 
-        print(f"Dosud nahlaseno rozpisu: {celkem}")
+        print(f"Celkem prijato rozpisu: {self.limity['nalezeno']}")
+
+        duvod = self.limity["duvod"]
+
+        if duvod:
+            print(f"Duvod zastaveni: {duvod}")
 
         if all(vysledek.done() for vysledek in self.vysledky):
             try:
@@ -178,7 +248,13 @@ class RizeniVypoctu:
                 return
 
             celkem = sum(vysledek["pocet"] for vysledek in vysledky)
-            print(f"Vypocet dokoncen. Pocet rozpisu: {celkem}")
+
+            if self.limity["duvod"]:
+                print(f"Hledani zastaveno. Pocet rozpisu: {celkem}")
+            else:
+                print(
+                    f"Prohledany vsechny moznosti. Pocet rozpisu: {celkem}"
+                )
 
     def zastav(self):
         self.konec.set()
