@@ -3,8 +3,8 @@ from itertools import combinations
 from pravidla import muze_slouzit
 
 
-def najdi_rozpisy(konfigurace):
-    rozpis = []
+def najdi_rozpisy(konfigurace, zacatek=()):
+    rozpis = list(zacatek)
     pocet_sluzeb = len(konfigurace["dny"]) * 2
 
     def dopln_sluzbu():

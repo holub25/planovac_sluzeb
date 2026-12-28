@@ -120,4 +120,11 @@ def nacti_konfiguraci(cesta):
     konfigurace["povolene_sluzby"] = povolene
     konfigurace["jen_pracovni_dny"] = pracovni
 
+    pocet_procesu = konfigurace.get("pocet_procesu", 2)
+
+    if type(pocet_procesu) is not int or pocet_procesu < 1:
+        raise ValueError("Pocet procesu musi byt kladne cele cislo.")
+
+    konfigurace["pocet_procesu"] = pocet_procesu
+
     return konfigurace

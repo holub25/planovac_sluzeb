@@ -7,5 +7,6 @@
   "povolene_sluzby": {
     "Cyril": ["nocni"]
   },
-  "jen_pracovni_dny": ["Barbora"]
+  "jen_pracovni_dny": ["Barbora"],
+  "pocet_procesu": 2
 }

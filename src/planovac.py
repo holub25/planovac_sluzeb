@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from konfigurace import nacti_konfiguraci
-from hledani import najdi_rozpisy
+from paralelni import hledej_paralelne
 
 
 def vypis_rozpis(cislo, rozpis, dny):
@@ -29,13 +29,31 @@ def main():
         print(f"Chyba konfigurace: {chyba}")
         return
 
-    pocet = 0
+    celkem = 0
+    cislo_prikladu = 0
 
-    for rozpis in najdi_rozpisy(konfigurace):
-        pocet += 1
-        vypis_rozpis(pocet, rozpis, konfigurace["dny"])
+    print("Zahajuji paralelni hledani.")
 
-    print(f"\nPocet nalezenych rozpisu: {pocet}")
+    for vysledek in hledej_paralelne(konfigurace):
+        celkem += vysledek["pocet"]
+        skupina = ", ".join(vysledek["prvni_skupina"])
+
+        print(
+            f"Proces {vysledek['pid']}: "
+            f"prvni denni [{skupina}], "
+            f"nalezeno {vysledek['pocet']} rozpisu."
+        )
+
+        if vysledek["priklad"] is not None:
+            cislo_prikladu += 1
+            vypis_rozpis(
+                cislo_prikladu,
+                vysledek["priklad"],
+                konfigurace["dny"],
+            )
+
+    print(f"\nCelkovy pocet rozpisu: {celkem}")
+    print("Zobrazen je jeden priklad z kazde neprazdne vetve.")
 
 
 if __name__ == "__main__":
