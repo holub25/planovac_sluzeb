@@ -10,6 +10,6 @@
   "jen_pracovni_dny": ["Barbora"],
   "pocet_procesu": 2,
   "rezim": "vse",
-  "limit_reseni": 20,
+  "limit_reseni": 5,
   "timeout_s": 15
 }

@@ -1,15 +1,84 @@
-# Plánovač služeb
+## Spusteni
 
-Školní projekt pro plánování denních a nočních služeb lékařů.
+Pozadavky: Python 3.12. Projekt zatim pouziva pouze standardni knihovnu.
 
-## Plánované funkce
+Z hlavni slozky projektu:
 
-- Nastavení lékařů, služeb a pravidel pomocí souboru JSON.
-- Hledání přípustných rozpisů pomocí více procesů.
-- Pozastavení, pokračování a restart výpočtu.
-- Zobrazení průběhu a export výsledků.
-- Přehled vytížení jednotlivých lékařů.
+    py src/planovac.py
 
-## Technologie
+Konfigurace se nacita ze souboru config/nemocnice.json.
+Po uprave konfigurace je nutne aplikaci ukoncit a znovu spustit.
+Prikaz restart pouziva jiz nactenou konfiguraci.
 
-Python 3.12.
+## Ovladani
+
+- start: zahaji hledani.
+- stav: vypise stav uloh a pocty nalezenych rozpisu.
+- vysledky: zobrazi jeden ukazkovy rozpis z kazde dokoncene
+  vetve, ktera nasla reseni.
+- pauza: pozada pracovniky o pozastaveni.
+- pokracuj: obnovi pozastavenou praci.
+- restart: ukonci aktualni hledani a spusti nove od zacatku.
+- konec: ukonci vypocet a aplikaci.
+
+Po spusteni aplikace se hledani automaticky nezahajuje.
+
+## Rezimy hledani
+
+- vse: prohleda vsechny moznosti.
+- limit: prijme nejvyse limit_reseni rozpisu celkem
+  pres vsechny pracovni procesy.
+- timeout: hleda po dobu timeout_s sekund.
+
+Casovy limit zacina pri zahajeni prace prvniho pracovnika.
+Zahrnuje pripadne pauzy. Priprava procesu se nezapocitava.
+Ukonceni i pauza se provadeji v kontrolnich bodech hledani.
+
+## Struktura programu
+
+- src/planovac.py: prikazove ovladani a zobrazeni rozpisu.
+- src/konfigurace.py: nacteni a kontrola konfigurace.
+- src/pravidla.py: kontrola prirazeni lekare ke sluzbe.
+- src/hledani.py: postupne sestavovani rozpisu backtrackingem.
+- src/paralelni.py: rozdeleni uloh a rizeni pracovnich procesu.
+
+Prace se deli podle obsazeni prvni denni sluzby.
+Kazdy rozpis patri prave do jedne takove vetve.
+Skupiny lekaru se vytvareji bez rozlisovani poradi.
+
+Sdileny zamek chrani prijeti vysledku a zvyseni globalniho
+pocitadla, aby procesy neprekrocily spolecny limit.
+Sdilene udalosti slouzi k pozastaveni a ukonceni prace.
+
+## Dosavadni rucni overeni
+
+Zakladni scenar: Adam, Barbora a Cyril, dva vsedni dny,
+jeden lekar na kazde sluzbe. Cyril muze pouze na nocni,
+po nocni je zakazana denni sluzba nasledujiciho dne.
+
+| Kontrola | Ocekavany vysledek | Pozorovany vysledek |
+|---|---|---|
+| Jeden proces, uplne hledani | 12 rozpisu | 12 rozpisu |
+| Dva procesy, uplne hledani | 12 rozpisu | 12 rozpisu |
+| Limit 5 | Presne 5 rozpisu | 5 rozpisu |
+| Limit 20 | Vycerpani moznosti, 12 rozpisu | 12 rozpisu |
+| Restart | Nove pocitani od nuly | Overeno |
+| Zobrazeni ukazek | Dve platne ukazky | Overeno |
+
+Na delsim obdobi bylo overeno:
+- Pozastaveni dvou pracovnich procesu: pocitadla zustala stejna.
+- Pokracovani: pocitadla obou procesu znovu rostla.
+- Timeout 15 sekund: zastavil rozbehnute hledani.
+- Spolecny termin se pocita od zahajeni prace prvniho pracovnika.
+
+## Aktualni omezeni a rozpracovane casti
+
+- Uchovava se pouze jeden priklad z kazde vetve.
+  Vsechny nalezene rozpisy se zatim neukladaji.
+- Pocet lekaru na denni a nocni sluzbe je zatim stejny
+  po cele planovane obdobi.
+- Chybi kvalifikace, vztahy mezi lekari a limity poctu sluzeb.
+- Chybi trvale logovani, export a dokonceni dokumentace.
+- Pri testovani byla pozorovana dlouha priprava procesu.
+  Pricina zatim nebyla zjistena.
+- Funkcnost na skolnim PC zatim nebyla overena.
