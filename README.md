@@ -82,6 +82,18 @@ Adam a Barbora maji chirurgii, ktera je povinna na obou sluzbach.
 | Navic Cyril vyzaduje Adama | 6 | 6 |
 | Navic Cyril nesmi slouzit s Danou | 4 | 4 |
 
+### Limity poctu sluzeb
+
+Tri lekari, dva dny, jeden lekar na kazde sluzbe.
+Odpocinek po nocni je pro tento test vypnuty.
+
+| Pravidla | Ocekavano | Pozorovano |
+|---|---:|---:|
+| Bez limitu | 36 | 36 |
+| Adam nejvyse jednou | 20 | 20 |
+| Adam presne dvakrat | 16 | 16 |
+| Adam i Barbora presne dvakrat | 4 | 4 |
+
 ## Aktualni omezeni a rozpracovane casti
 
 - Uchovava se pouze jeden priklad z kazde vetve.
