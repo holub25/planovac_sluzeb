@@ -11,7 +11,7 @@
   "povolene_sluzby": {},
   "jen_pracovni_dny": [],
   "pocet_procesu": 2,
-  "rezim": "vse",
+  "rezim": "limit",
   "limit_reseni": 5,
   "timeout_s": 15,
   "kvalifikace": {},

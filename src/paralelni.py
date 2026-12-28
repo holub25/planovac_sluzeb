@@ -3,6 +3,10 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
 from multiprocessing import get_context
+import json
+from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
 
 from hledani import najdi_rozpisy
 from pravidla import muze_slouzit, skupina_vyhovuje
@@ -30,7 +34,7 @@ def priprav_ulohy(konfigurace):
 
 
 def spocitej_vetev(
-    konfigurace, skupina, cislo, beh, konec, stavy, limity, zamek
+    konfigurace, skupina, cislo, beh, konec, stavy, limity, zamek, slozka_vysledku
 ):
     pocet = 0
     uzly = 0
@@ -98,8 +102,11 @@ def spocitej_vetev(
             posledni_hlaseni = ted
 
     hlas_stav("pracuje")
+    cesta = Path(slozka_vysledku) / f"uloha_{cislo + 1:04d}.jsonl"
+    soubor = None
 
     try:
+        soubor = cesta.open("x", encoding="utf-8")
         for rozpis in najdi_rozpisy(
             konfigurace, (skupina,), kontrola
         ):
@@ -115,6 +122,16 @@ def spocitej_vetev(
                     limity["duvod"] = "Vyprsel casovy limit."
                     konec.set()
                     raise UkonceniHledani()
+
+                zaznam = {
+                    "cislo": limity["nalezeno"] + 1,
+                    "rozpis": rozpis,
+                }
+
+                soubor.write(
+                    json.dumps(zaznam, ensure_ascii=False) + "\n"
+                )
+                soubor.flush()
 
                 limity["nalezeno"] += 1
                 pocet += 1
@@ -140,6 +157,9 @@ def spocitej_vetev(
         raise
     else:
         hlas_stav("dokonceno")
+    finally:
+        if soubor is not None:
+            soubor.close()
 
     return {
         "pid": pid,
@@ -188,6 +208,31 @@ class RizeniVypoctu:
             print("Prvni sluzbu nelze obsadit. Pocet rozpisu: 0.")
             return
 
+        nazev_behu = (
+            datetime.now().strftime("%Y%m%d_%H%M%S")
+            + "_"
+            + uuid4().hex[:8]
+        )
+
+        slozka = (
+            Path(__file__).resolve().parent.parent
+            / "vystupy"
+            / nazev_behu
+        )
+        slozka.mkdir(parents=True, exist_ok=False)
+
+        with (slozka / "konfigurace.json").open(
+            "w", encoding="utf-8"
+        ) as soubor:
+            json.dump(
+                self.konfigurace,
+                soubor,
+                ensure_ascii=False,
+                indent=2,
+            )
+
+        print(f"Vysledky tohoto behu: {slozka}")
+
         pocet = min(self.konfigurace["pocet_procesu"], len(ulohy))
 
         self.executor = ProcessPoolExecutor(
@@ -213,6 +258,7 @@ class RizeniVypoctu:
                 self.stavy,
                 self.limity,
                 self.zamek,
+                str(slozka),
             )
             self.vysledky.append(vysledek)
 
