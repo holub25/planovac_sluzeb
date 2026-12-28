@@ -1,6 +1,6 @@
 from itertools import combinations
 
-from pravidla import muze_slouzit, skupina_vyhovuje, minima_splnena
+from pravidla import muze_slouzit, skupina_vyhovuje, minima_splnena, pozadovany_pocet
 
 
 def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
@@ -20,7 +20,8 @@ def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
             return
 
         typ = "nocni" if index_sluzby % 2 == 1 else "denni"
-        pocet = konfigurace["obsazeni"][typ]
+        den = konfigurace["dny"][index_sluzby // 2]
+        pocet = pozadovany_pocet(den, typ, konfigurace)
 
         dostupni = []
 

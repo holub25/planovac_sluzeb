@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 from hledani import najdi_rozpisy
-from pravidla import muze_slouzit, skupina_vyhovuje
+from pravidla import muze_slouzit, skupina_vyhovuje, pozadovany_pocet
 from zaznamy import vytvor_logger, zavri_logger
 
 
@@ -23,7 +23,8 @@ def priprav_ulohy(konfigurace):
         if muze_slouzit(lekar, 0, [], konfigurace):
             dostupni.append(lekar)
 
-    pocet = konfigurace["obsazeni"]["denni"]
+    prvni_den = konfigurace["dny"][0]
+    pocet = pozadovany_pocet(prvni_den, "denni", konfigurace)
     ulohy = []
 
     for skupina in combinations(dostupni, pocet):

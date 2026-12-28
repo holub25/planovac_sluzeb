@@ -108,3 +108,13 @@ def minima_splnena(rozpis, konfigurace):
             return False
 
     return True
+
+def pozadovany_pocet(den, typ_sluzby, konfigurace):
+    for zmena in konfigurace["zmeny_obsazeni"]:
+        if zmena["od"] <= den <= zmena["do"]:
+            return zmena[typ_sluzby]
+
+    if date.fromisoformat(den).weekday() >= 5:
+        return konfigurace["obsazeni_vikend"][typ_sluzby]
+
+    return konfigurace["obsazeni"][typ_sluzby]

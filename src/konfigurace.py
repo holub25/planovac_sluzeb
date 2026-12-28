@@ -223,6 +223,7 @@ def nacti_konfiguraci(cesta):
 
     over_skupinova_pravidla(konfigurace)
     over_limity_sluzeb(konfigurace)
+    over_promenne_obsazeni(konfigurace)
 
     return konfigurace
 
@@ -260,3 +261,62 @@ def over_limity_sluzeb(konfigurace):
             raise ValueError("Maximum musi byt cele cislo alespon rovne minimu.")
 
     konfigurace["limity_sluzeb"] = limity
+
+
+
+def over_promenne_obsazeni(konfigurace):
+    vikend = konfigurace.get(
+        "obsazeni_vikend", konfigurace["obsazeni"].copy()
+    )
+
+    if not isinstance(vikend, dict):
+        raise ValueError("Obsazeni vikendu musi byt JSON objekt.")
+
+    for typ in ("denni", "nocni"):
+        pocet = vikend.get(typ)
+
+        if type(pocet) is not int or pocet < 1:
+            raise ValueError(
+                f"Vikendove obsazeni '{typ}' musi byt kladne cele cislo."
+            )
+
+    zmeny = konfigurace.get("zmeny_obsazeni", [])
+
+    if not isinstance(zmeny, list):
+        raise ValueError("Zmeny obsazeni musi byt seznam.")
+
+    overene = []
+
+    for zmena in zmeny:
+        if not isinstance(zmena, dict):
+            raise ValueError("Zmena obsazeni musi byt JSON objekt.")
+
+        od = zmena.get("od")
+        do = zmena.get("do")
+
+        if od not in konfigurace["dny"] or do not in konfigurace["dny"]:
+            raise ValueError(
+                "Zmena obsazeni musi lezet v planovanem obdobi."
+            )
+
+        if od > do:
+            raise ValueError("Zacatek zmeny nesmi byt po jejim konci.")
+
+        for typ in ("denni", "nocni"):
+            pocet = zmena.get(typ)
+
+            if type(pocet) is not int or pocet < 1:
+                raise ValueError(
+                    f"Obsazeni '{typ}' musi byt kladne cele cislo."
+                )
+
+        for predchozi in overene:
+            if od <= predchozi["do"] and do >= predchozi["od"]:
+                raise ValueError(
+                    "Obdobi zmen obsazeni se nesmeji prekryvat."
+                )
+
+        overene.append(zmena)
+
+    konfigurace["obsazeni_vikend"] = vikend
+    konfigurace["zmeny_obsazeni"] = zmeny

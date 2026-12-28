@@ -94,6 +94,19 @@ Odpocinek po nocni je pro tento test vypnuty.
 | Adam presne dvakrat | 16 | 16 |
 | Adam i Barbora presne dvakrat | 4 | 4 |
 
+### Promenlive obsazeni
+
+Ctyri lekari, patek a sobota, odpocinek po nocni vypnuty.
+
+| Nastaveni | Ocekavano | Pozorovano |
+|---|---:|---:|
+| Patek 1+1, sobota 2+2 | 72 | 72 |
+| Vyjimka: sobota 3+1 | 48 | 48 |
+| Vyjimka: sobota 3+2 | 0 | 0 |
+
+Konkretni zmena obsazeni ma prednost pred vikendovym
+i beznym nastavenim. Obdobi zmen se nesmeji prekryvat.
+
 ## Aktualni omezeni a rozpracovane casti
 
 - Uchovava se pouze jeden priklad z kazde vetve.
