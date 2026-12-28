@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from konfigurace import nacti_konfiguraci
-from paralelni import hledej_paralelne
+from paralelni import RizeniVypoctu
 
 
 def vypis_rozpis(cislo, rozpis, dny):
@@ -29,31 +29,47 @@ def main():
         print(f"Chyba konfigurace: {chyba}")
         return
 
-    celkem = 0
-    cislo_prikladu = 0
+    rizeni = RizeniVypoctu(konfigurace)
 
-    print("Zahajuji paralelni hledani.")
+    print("Prikazy: start, stav, pauza, pokracuj, restart, konec")
 
-    for vysledek in hledej_paralelne(konfigurace):
-        celkem += vysledek["pocet"]
-        skupina = ", ".join(vysledek["prvni_skupina"])
+    try:
+        while True:
+            prikaz = input("\nPrikaz: ").strip().lower()
 
-        print(
-            f"Proces {vysledek['pid']}: "
-            f"prvni denni [{skupina}], "
-            f"nalezeno {vysledek['pocet']} rozpisu."
-        )
+            if prikaz == "start":
+                if rizeni.executor is not None:
+                    print("Vypocet uz byl spusten. Pouzij restart.")
+                else:
+                    rizeni.spust()
 
-        if vysledek["priklad"] is not None:
-            cislo_prikladu += 1
-            vypis_rozpis(
-                cislo_prikladu,
-                vysledek["priklad"],
-                konfigurace["dny"],
-            )
+            elif prikaz == "stav":
+                rizeni.vypis_stav()
 
-    print(f"\nCelkovy pocet rozpisu: {celkem}")
-    print("Zobrazen je jeden priklad z kazde neprazdne vetve.")
+            elif prikaz == "pauza":
+                rizeni.pozastav()
+                print("Pozadavek na pozastaveni odeslan.")
+
+            elif prikaz == "pokracuj":
+                rizeni.pokracuj()
+                print("Pokracovani povoleno.")
+
+            elif prikaz == "restart":
+                rizeni.zastav()
+                rizeni.spust()
+
+            elif prikaz == "konec":
+                break
+
+            else:
+                print("Neznamy prikaz.")
+                print("Pouzij: start, stav, pauza, pokracuj, restart, konec")
+
+    except (KeyboardInterrupt, EOFError):
+        print("\nUkoncuji aplikaci.")
+
+    finally:
+        rizeni.zavri()
 
 
 if __name__ == "__main__":

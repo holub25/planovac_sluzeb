@@ -3,11 +3,14 @@ from itertools import combinations
 from pravidla import muze_slouzit
 
 
-def najdi_rozpisy(konfigurace, zacatek=()):
+def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
     rozpis = list(zacatek)
     pocet_sluzeb = len(konfigurace["dny"]) * 2
 
     def dopln_sluzbu():
+        if kontrola is not None:
+            kontrola()
+
         index_sluzby = len(rozpis)
 
         if index_sluzby == pocet_sluzeb:
