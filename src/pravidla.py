@@ -30,3 +30,27 @@ def muze_slouzit(lekar, index_sluzby, rozpis, konfigurace):
             return False
 
     return True
+
+def skupina_vyhovuje(skupina, typ_sluzby, konfigurace):
+    kvalifikace = konfigurace["kvalifikace"]
+    pozadovane = konfigurace["pozadovane_kvalifikace"][typ_sluzby]
+
+    for kvalifikace_sluzby in pozadovane:
+        ma_kvalifikaci = any(
+            kvalifikace_sluzby in kvalifikace.get(lekar, [])
+            for lekar in skupina
+        )
+
+        if not ma_kvalifikaci:
+            return False
+
+    for lekar, doprovod in konfigurace["doprovod"].items():
+        if lekar in skupina:
+            if not any(kolega in skupina for kolega in doprovod):
+                return False
+
+    for prvni, druhy in konfigurace["neslucitelni"]:
+        if prvni in skupina and druhy in skupina:
+            return False
+
+    return True

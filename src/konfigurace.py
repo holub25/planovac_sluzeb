@@ -1,6 +1,81 @@
 import json
 from datetime import date, timedelta
 
+def over_skupinova_pravidla(konfigurace):
+    lekari = konfigurace["lekari"]
+    kvalifikace = konfigurace.get("kvalifikace", {})
+
+    if not isinstance(kvalifikace, dict):
+        raise ValueError("Kvalifikace musi byt JSON objekt.")
+
+    for lekar, seznam in kvalifikace.items():
+        if lekar not in lekari:
+            raise ValueError(f"Neznamy lekar v kvalifikacich: {lekar}")
+
+        if not isinstance(seznam, list):
+            raise ValueError(f"Kvalifikace lekare {lekar} musi byt seznam.")
+
+        for nazev in seznam:
+            if not isinstance(nazev, str) or not nazev.strip():
+                raise ValueError("Nazev kvalifikace musi byt neprazdny text.")
+
+    pozadovane = konfigurace.get("pozadovane_kvalifikace", {})
+
+    if not isinstance(pozadovane, dict):
+        raise ValueError("Pozadovane kvalifikace musi byt JSON objekt.")
+
+    for typ, seznam in pozadovane.items():
+        if typ not in ("denni", "nocni"):
+            raise ValueError(f"Neznamy typ sluzby: {typ}")
+
+        if not isinstance(seznam, list):
+            raise ValueError("Pozadovane kvalifikace musi byt seznam.")
+
+        for nazev in seznam:
+            if not isinstance(nazev, str) or not nazev.strip():
+                raise ValueError("Pozadovana kvalifikace musi byt text.")
+
+    doprovod = konfigurace.get("doprovod", {})
+
+    if not isinstance(doprovod, dict):
+        raise ValueError("Doprovod musi byt JSON objekt.")
+
+    for lekar, kolegove in doprovod.items():
+        if lekar not in lekari:
+            raise ValueError(f"Neznamy lekar v doprovodu: {lekar}")
+
+        if not isinstance(kolegove, list) or not kolegove:
+            raise ValueError("Doprovod musi byt neprazdny seznam lekaru.")
+
+        for kolega in kolegove:
+            if kolega not in lekari or kolega == lekar:
+                raise ValueError(f"Neplatny doprovod lekare {lekar}: {kolega}")
+
+    neslucitelni = konfigurace.get("neslucitelni", [])
+
+    if not isinstance(neslucitelni, list):
+        raise ValueError("Neslucitelni musi byt seznam dvojic.")
+
+    for dvojice in neslucitelni:
+        if not isinstance(dvojice, list) or len(dvojice) != 2:
+            raise ValueError("Zakazana dvojice musi obsahovat dva lekare.")
+
+        prvni, druhy = dvojice
+
+        if prvni not in lekari or druhy not in lekari:
+            raise ValueError("Zakazana dvojice obsahuje neznameho lekare.")
+
+        if prvni == druhy:
+            raise ValueError("Zakazana dvojice musi obsahovat ruzne lekare.")
+
+    konfigurace["kvalifikace"] = kvalifikace
+    konfigurace["pozadovane_kvalifikace"] = {
+        "denni": pozadovane.get("denni", []),
+        "nocni": pozadovane.get("nocni", []),
+    }
+    konfigurace["doprovod"] = doprovod
+    konfigurace["neslucitelni"] = neslucitelni
+
 def nacti_konfiguraci(cesta):
     with cesta.open(encoding="utf-8") as soubor:
         konfigurace = json.load(soubor)
@@ -145,5 +220,7 @@ def nacti_konfiguraci(cesta):
     konfigurace["rezim"] = rezim
     konfigurace["limit_reseni"] = limit
     konfigurace["timeout_s"] = timeout
+
+    over_skupinova_pravidla(konfigurace)
 
     return konfigurace

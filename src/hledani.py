@@ -1,6 +1,6 @@
 from itertools import combinations
 
-from pravidla import muze_slouzit
+from pravidla import muze_slouzit, skupina_vyhovuje
 
 
 def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
@@ -27,6 +27,9 @@ def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
                 dostupni.append(lekar)
 
         for skupina in combinations(dostupni, pocet):
+            if not skupina_vyhovuje(skupina, typ, konfigurace):
+                continue
+
             rozpis.append(skupina)
             yield from dopln_sluzbu()
             rozpis.pop()

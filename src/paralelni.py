@@ -5,7 +5,7 @@ from itertools import combinations
 from multiprocessing import get_context
 
 from hledani import najdi_rozpisy
-from pravidla import muze_slouzit
+from pravidla import muze_slouzit, skupina_vyhovuje
 
 
 class UkonceniHledani(Exception):
@@ -20,7 +20,13 @@ def priprav_ulohy(konfigurace):
             dostupni.append(lekar)
 
     pocet = konfigurace["obsazeni"]["denni"]
-    return list(combinations(dostupni, pocet))
+    ulohy = []
+
+    for skupina in combinations(dostupni, pocet):
+        if skupina_vyhovuje(skupina, "denni", konfigurace):
+            ulohy.append(skupina)
+
+    return ulohy
 
 
 def spocitej_vetev(
