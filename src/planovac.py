@@ -1,5 +1,6 @@
+import json
+from pathlib import Path
 from itertools import product
-
 
 def najdi_rozpisy(lekari, dny):
     rozpisy = []
@@ -22,8 +23,14 @@ def najdi_rozpisy(lekari, dny):
 
 
 def main():
-    lekari = ["Adam", "Barbora"]
-    dny = ["Pondeli", "Utery"]
+    slozka_projektu = Path(__file__).resolve().parent.parent
+    cesta = slozka_projektu / "config" / "nemocnice.json"
+
+    with cesta.open(encoding="utf-8") as soubor:
+        konfigurace = json.load(soubor)
+
+    lekari = konfigurace["lekari"]
+    dny = konfigurace["dny"]
 
     rozpisy = najdi_rozpisy(lekari, dny)
 
