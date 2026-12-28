@@ -27,9 +27,29 @@ def nacti_konfiguraci(cesta):
                 f"Polozka '{polozka}' obsahuje duplicitni hodnoty."
             )
 
+    nedostupnost = konfigurace.get("nedostupnost", {})
+
+    if not isinstance(nedostupnost, dict):
+        raise ValueError("Nedostupnost musi byt JSON objekt.")
+
+    for lekar, zakazane_dny in nedostupnost.items():
+        if lekar not in konfigurace["lekari"]:
+            raise ValueError(f"Neznamy lekar v nedostupnosti: {lekar}")
+
+        if not isinstance(zakazane_dny, list):
+            raise ValueError(
+                f"Nedostupnost lekare {lekar} musi byt seznam."
+            )
+
+        for den in zakazane_dny:
+            if den not in konfigurace["dny"]:
+                raise ValueError(f"Neznamy den v nedostupnosti: {den}")
+
+    konfigurace["nedostupnost"] = nedostupnost
+
     return konfigurace
 
-def najdi_rozpisy(lekari, dny):
+def najdi_rozpisy(lekari, dny, nedostupnost):
     rozpisy = []
     rozpracovany = []
 
@@ -38,9 +58,14 @@ def najdi_rozpisy(lekari, dny):
             rozpisy.append(tuple(rozpracovany))
             return
 
+        index_dne = len(rozpracovany) // 2
+        den = dny[index_dne]
         je_nocni = len(rozpracovany) % 2 == 1
 
         for lekar in lekari:
+            if den in nedostupnost.get(lekar, []):
+                continue
+
             if je_nocni and rozpracovany[-1] == lekar:
                 continue
 
@@ -71,7 +96,7 @@ def main():
     lekari = konfigurace["lekari"]
     dny = konfigurace["dny"]
 
-    rozpisy = najdi_rozpisy(lekari, dny)
+    rozpisy = najdi_rozpisy(lekari, dny, konfigurace["nedostupnost"])
 
     print(f"Pocet nalezenych rozpisu: {len(rozpisy)}")
 

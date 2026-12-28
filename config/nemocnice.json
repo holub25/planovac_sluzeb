@@ -1,4 +1,7 @@
 {
-  "lekari": ["Adam", "Barbora"],
-  "dny": ["Pondeli", "Utery"]
+  "lekari": ["Adam", "Barbora", "Cyril"],
+  "dny": ["Pondeli", "Utery"],
+  "nedostupnost": {
+    "Adam": ["Pondeli"]
+  }
 }
