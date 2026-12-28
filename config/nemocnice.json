@@ -1,27 +1,25 @@
 {
-  "lekari": ["Adam", "Barbora", "Cyril", "Dana", "Eva", "Filip"],
+  "lekari": ["Adam", "Barbora", "Cyril"],
   "datum_od": "2027-01-04",
-  "pocet_dnu": 1,
+  "pocet_dnu": 2,
   "obsazeni": {
-    "denni": 3,
-    "nocni": 3
+    "denni": 1,
+    "nocni": 1
   },
   "nedostupnost": {},
-  "odpocinek_po_nocni": true,
+  "odpocinek_po_nocni": false,
   "povolene_sluzby": {},
   "jen_pracovni_dny": [],
   "pocet_procesu": 2,
   "rezim": "vse",
   "limit_reseni": 5,
   "timeout_s": 15,
-  "kvalifikace": {
-    "Adam": ["chirurgie"],
-    "Barbora": ["chirurgie"]
-  },
+  "kvalifikace": {},
   "pozadovane_kvalifikace": {
-    "denni": ["chirurgie"],
-    "nocni": ["chirurgie"]
+    "denni": [],
+    "nocni": []
   },
-  "doprovod": {"Cyril": ["Adam"]},
-  "neslucitelni": [["Cyril", "Dana"]]
+  "doprovod": {},
+  "neslucitelni": [],
+  "limity_sluzeb": []
 }

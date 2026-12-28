@@ -222,5 +222,41 @@ def nacti_konfiguraci(cesta):
     konfigurace["timeout_s"] = timeout
 
     over_skupinova_pravidla(konfigurace)
+    over_limity_sluzeb(konfigurace)
 
     return konfigurace
+
+def over_limity_sluzeb(konfigurace):
+    limity = konfigurace.get("limity_sluzeb", [])
+
+    if not isinstance(limity, list):
+        raise ValueError("Limity sluzeb musi byt seznam.")
+
+    for pravidlo in limity:
+        if not isinstance(pravidlo, dict):
+            raise ValueError("Limit sluzeb musi byt JSON objekt.")
+
+        lekar = pravidlo.get("lekar")
+
+        if lekar not in konfigurace["lekari"]:
+            raise ValueError(f"Neznamy lekar v limitu sluzeb: {lekar}")
+
+        od = pravidlo.get("od")
+        do = pravidlo.get("do")
+
+        if od not in konfigurace["dny"] or do not in konfigurace["dny"]:
+            raise ValueError("Obdobi limitu musi lezet v planovanem obdobi.")
+
+        if od > do:
+            raise ValueError("Zacatek limitu nesmi byt po jeho konci.")
+
+        minimum = pravidlo.get("min")
+        maximum = pravidlo.get("max")
+
+        if type(minimum) is not int or minimum < 0:
+            raise ValueError("Minimum sluzeb musi byt nezaporne cele cislo.")
+
+        if type(maximum) is not int or maximum < minimum:
+            raise ValueError("Maximum musi byt cele cislo alespon rovne minimu.")
+
+    konfigurace["limity_sluzeb"] = limity

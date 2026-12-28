@@ -29,7 +29,9 @@ def muze_slouzit(lekar, index_sluzby, rozpis, konfigurace):
         if not je_nocni and index_dne > 0 and lekar in rozpis[-1]:
             return False
 
-    return True
+    return maximum_dovoluje(
+        lekar, index_sluzby, rozpis, konfigurace
+    )
 
 def skupina_vyhovuje(skupina, typ_sluzby, konfigurace):
     kvalifikace = konfigurace["kvalifikace"]
@@ -51,6 +53,58 @@ def skupina_vyhovuje(skupina, typ_sluzby, konfigurace):
 
     for prvni, druhy in konfigurace["neslucitelni"]:
         if prvni in skupina and druhy in skupina:
+            return False
+
+    return True
+
+
+def spocitej_sluzby(lekar, rozpis, dny, od, do):
+    pocet = 0
+
+    for index, skupina in enumerate(rozpis):
+        den = dny[index // 2]
+
+        if od <= den <= do and lekar in skupina:
+            pocet += 1
+
+    return pocet
+
+
+def maximum_dovoluje(lekar, index_sluzby, rozpis, konfigurace):
+    den = konfigurace["dny"][index_sluzby // 2]
+
+    for pravidlo in konfigurace["limity_sluzeb"]:
+        if pravidlo["lekar"] != lekar:
+            continue
+
+        if not pravidlo["od"] <= den <= pravidlo["do"]:
+            continue
+
+        pocet = spocitej_sluzby(
+            lekar,
+            rozpis,
+            konfigurace["dny"],
+            pravidlo["od"],
+            pravidlo["do"],
+        )
+
+        if pocet >= pravidlo["max"]:
+            return False
+
+    return True
+
+
+def minima_splnena(rozpis, konfigurace):
+    for pravidlo in konfigurace["limity_sluzeb"]:
+        pocet = spocitej_sluzby(
+            pravidlo["lekar"],
+            rozpis,
+            konfigurace["dny"],
+            pravidlo["od"],
+            pravidlo["do"],
+        )
+
+        if pocet < pravidlo["min"]:
             return False
 
     return True

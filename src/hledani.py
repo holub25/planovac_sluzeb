@@ -1,6 +1,6 @@
 from itertools import combinations
 
-from pravidla import muze_slouzit, skupina_vyhovuje
+from pravidla import muze_slouzit, skupina_vyhovuje, minima_splnena
 
 
 def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
@@ -14,7 +14,9 @@ def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
         index_sluzby = len(rozpis)
 
         if index_sluzby == pocet_sluzeb:
-            yield tuple(rozpis)
+            if minima_splnena(rozpis, konfigurace):
+                yield tuple(rozpis)
+
             return
 
         typ = "nocni" if index_sluzby % 2 == 1 else "denni"
