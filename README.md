@@ -4,9 +4,9 @@
 
 | Údaj | Hodnota |
 |---|---|
-| Autor | |
-| Škola | |
-| Kontaktní e-mail | |
+| Autor | Jiří Holub |
+| Škola | SPŠE Ječná |
+| Kontaktní e-mail | holub4@spsejecna.cz |
 | Datum dokumentace | 29. 12. 2026 |
 | Verze | 1.0 |
 | Repozitář | https://github.com/holub25/planovac_sluzeb |
