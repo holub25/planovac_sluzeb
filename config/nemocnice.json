@@ -1,12 +1,12 @@
 {
   "lekari": ["Adam", "Barbora", "Cyril", "Dana"],
   "datum_od": "2027-01-04",
-  "pocet_dnu": 1,
+  "pocet_dnu": 7,
   "obsazeni": {
     "denni": 2,
     "nocni": 2
   },
-  "pocet_procesu": 2,
+  "pocet_procesu": 72,
   "rezim": "vse",
   "nedostupnost": {
   "Adam": ["2027-01-04"],

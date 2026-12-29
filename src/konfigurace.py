@@ -83,6 +83,27 @@ def nacti_konfiguraci(cesta):
     if not isinstance(konfigurace, dict):
         raise ValueError("Konfigurace musi byt JSON objekt.")
 
+    povolene_polozky = {
+        "lekari", "datum_od", "pocet_dnu", "dny",
+        "obsazeni", "obsazeni_vikend", "zmeny_obsazeni",
+        "nedostupnost", "odpocinek_po_nocni",
+        "povolene_sluzby", "povolene_sluzby_v_obdobi",
+        "jen_pracovni_dny", "pocet_procesu",
+        "rezim", "limit_reseni", "timeout_s",
+        "kvalifikace", "pozadovane_kvalifikace",
+        "doprovod", "neslucitelni", "omezeni_dvojic",
+        "limity_sluzeb", "max_dnu_po_sobe",
+        "max_nocnich_po_sobe", "preference",
+    }
+
+    nezname = set(konfigurace) - povolene_polozky
+
+    if nezname:
+        raise ValueError(
+            "Nezname polozky konfigurace: "
+            + ", ".join(sorted(nezname))
+        )
+
     datum_od = konfigurace.get("datum_od")
 
     if not isinstance(datum_od, str):
@@ -100,6 +121,9 @@ def nacti_konfiguraci(cesta):
 
     if type(pocet_dnu) is not int or pocet_dnu < 1:
         raise ValueError("Pocet dnu musi byt kladne cele cislo.")
+
+    if pocet_dnu > 366:
+        raise ValueError("Najednou lze planovat nejvyse 366 dni.")
 
     try:
         zacatek + timedelta(days=pocet_dnu - 1)
@@ -204,8 +228,8 @@ def nacti_konfiguraci(cesta):
 
     pocet_procesu = konfigurace.get("pocet_procesu", 2)
 
-    if type(pocet_procesu) is not int or pocet_procesu < 1:
-        raise ValueError("Pocet procesu musi byt kladne cele cislo.")
+    if type(pocet_procesu) is not int or not 1 <= pocet_procesu <= 61:
+        raise ValueError("Pocet procesu musi byt cele cislo od 1 do 61.")
 
     konfigurace["pocet_procesu"] = pocet_procesu
 
