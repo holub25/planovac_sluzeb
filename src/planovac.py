@@ -31,7 +31,7 @@ def main():
 
     rizeni = RizeniVypoctu(konfigurace)
 
-    print("Prikazy: start, stav, vysledky, export, pauza, pokracuj, restart, konec")
+    print("Prikazy: start, stav, vysledky, export, pauza, pokracuj, nacist, restart, konec")
 
     try:
         while True:
@@ -80,6 +80,20 @@ def main():
                 rizeni.zastav()
                 rizeni.spust()
 
+            elif prikaz == "nacist":
+                try:
+                    nova_konfigurace = nacti_konfiguraci(cesta)
+                except (OSError, UnicodeError, ValueError) as chyba:
+                    print(f"Konfigurace nebyla nactena: {chyba}")
+                    print("Dosavadni nastaveni a vypocet zustavaji zachovane.")
+                    continue
+
+                rizeni.nastav_konfiguraci(nova_konfigurace)
+                konfigurace = nova_konfigurace
+
+                print("Nova konfigurace byla nactena.")
+                print("Pro zahajeni noveho vypoctu zadej start.")
+
             elif prikaz == "export":
                 try:
                     cislo = int(input("Cislo rozpisu: "))
@@ -96,7 +110,7 @@ def main():
 
             else:
                 print("Neznamy prikaz.")
-                print("Pouzij: start, stav, vysledky, export, pauza, pokracuj, restart, konec")
+                print("Pouzij: start, stav, vysledky, export, pauza, pokracuj, nacist, restart, konec")
 
     except (KeyboardInterrupt, EOFError):
         print("\nUkoncuji aplikaci.")

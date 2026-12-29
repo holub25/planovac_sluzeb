@@ -372,6 +372,27 @@ class RizeniVypoctu:
 
         return priklady
 
+    def nastav_konfiguraci(self, nova_konfigurace):
+        if self.zaznam is not None:
+            self.zaznam.info("Prechod na nove overene nastaveni.")
+
+        self.zastav()
+
+        self.konfigurace = nova_konfigurace
+        self.vysledky = []
+        self.stavy.clear()
+        self.slozka_vysledku = None
+
+        self.limity.clear()
+        self.limity.update({
+            "nalezeno": 0,
+            "termin": None,
+            "duvod": "",
+        })
+
+        self.konec.clear()
+        self.beh.set()
+
     def exportuj(self, cislo):
         if type(cislo) is not int or cislo < 1:
             raise ValueError("Cislo rozpisu musi byt kladne cele cislo.")

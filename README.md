@@ -7,8 +7,19 @@ Z hlavni slozky projektu:
     py src/planovac.py
 
 Konfigurace se nacita ze souboru config/nemocnice.json.
-Po uprave konfigurace je nutne aplikaci ukoncit a znovu spustit.
-Prikaz restart pouziva jiz nactenou konfiguraci.
+
+Po uprave a ulozeni souboru zadej v aplikaci prikaz nacist.
+Program nejdrive novou konfiguraci overi.
+
+Pokud je chybna, dosavadni nastaveni a vypocet zustanou
+zachovane. Pokud je platna, program ukonci stary vypocet
+a pripravi nove nastaveni.
+
+Nove hledani se spousti prikazem start.
+Predchozi vystupni soubory zustavaji zachovane.
+
+Prikaz restart opakuje hledani s aktualne nactenym
+nastavenim. Soubor konfigurace znovu nenacita.
 
 ## Ovladani
 
@@ -18,6 +29,7 @@ Prikaz restart pouziva jiz nactenou konfiguraci.
   vetve, ktera nasla reseni.
 - pauza: pozada pracovniky o pozastaveni.
 - pokracuj: obnovi pozastavenou praci.
+- nacist: overi a nacte zmenenou konfiguraci.
 - restart: ukonci aktualni hledani a spusti nove od zacatku.
 - konec: ukonci vypocet a aplikaci.
 
