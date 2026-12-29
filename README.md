@@ -23,6 +23,7 @@ nastavenim. Soubor konfigurace znovu nenacita.
 
 ## Ovladani
 
+- pomoc: zobrazi seznam dostupnych prikazu.
 - start: zahaji hledani.
 - stav: vypise stav uloh a pocty nalezenych rozpisu.
 - vysledky: zobrazi jeden ukazkovy rozpis z kazde dokoncene
@@ -67,6 +68,13 @@ Skupiny lekaru se vytvareji bez rozlisovani poradi.
 Sdileny zamek chrani prijeti vysledku a zvyseni globalniho
 pocitadla, aby procesy neprekrocily spolecny limit.
 Sdilene udalosti slouzi k pozastaveni a ukonceni prace.
+
+Prikazy uzivatele se smeruji pomoci slovniku, ktery
+propojuje nazvy prikazu s funkcemi nebo metodami.
+
+Hlavni smycka nacte prikaz, vybere odpovidajici funkci
+a zavola ji. Slozitejsi prikazy maji samostatne funkce.
+Neznamy prikaz zobrazi napovedu, prazdny vstup se ignoruje.
 
 ## Dosavadni rucni overeni
 
