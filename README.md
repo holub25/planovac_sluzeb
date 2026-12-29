@@ -1,278 +1,286 @@
-## Spusteni
+# Plánovač služeb lékařů
 
-Pozadavky: Python 3.12. Projekt zatim pouziva pouze standardni knihovnu.
+Školní projekt pro plánování denních a nočních služeb v malé nemocnici. Jedna služba trvá 12 hodin. Pravidla jsou modelová podle zadání, nikoliv podle skutečných pracovněprávních předpisů.
 
-Z hlavni slozky projektu:
+| Údaj | Hodnota |
+|---|---|
+| Autor | |
+| Škola | |
+| Kontaktní e-mail | |
+| Datum dokumentace | 29. 12. 2026 |
+| Verze | 1.0 |
+| Repozitář | https://github.com/holub25/planovac_sluzeb |
 
-    py src/planovac.py
+## Spuštění
 
-Konfigurace se nacita ze souboru config/nemocnice.json.
+Požadavky: Python 3.12 a oprávnění zapisovat do složky projektu. Používaná verze při vývoji je Python 3.12.3. Projekt používá pouze standardní knihovnu; není potřeba instalovat balíčky, databázi ani externí služby.
 
-Po uprave a ulozeni souboru zadej v aplikaci prikaz nacist.
-Program nejdrive novou konfiguraci overi.
+Z hlavní složky projektu spusťte v PowerShellu:
 
-Pokud je chybna, dosavadni nastaveni a vypocet zustanou
-zachovane. Pokud je platna, program ukonci stary vypocet
-a pripravi nove nastaveni.
+```powershell
+py src/planovac.py
+```
 
-Nove hledani se spousti prikazem start.
-Predchozi vystupni soubory zustavaji zachovane.
+Aplikace funguje bez otevřeného IDE. Po spuštění načte konfiguraci, ale hledání zahájí až na příkaz uživatele.
 
-Prikaz restart opakuje hledani s aktualne nactenym
-nastavenim. Soubor konfigurace znovu nenacita.
+## Požadavky a funkce
 
-## Ovladani
+Aplikace umožňuje nastavit lékaře, plánované období, obsazení služeb, dostupnost, kvalifikace a vztahy mezi lékaři. Podporuje limity počtu služeb, odpočinek po noční a omezení služeb za sebou.
 
-- pomoc: zobrazi seznam dostupnych prikazu.
-- start: zahaji hledani.
-- stav: vypise stav uloh a pocty nalezenych rozpisu.
-- vysledky: zobrazi jeden ukazkovy rozpis z kazde dokoncene
-  vetve, ktera nasla reseni.
-- pauza: pozada pracovniky o pozastaveni.
-- nejlepsi: zobrazi ulozeny rozpis s nejvyssim skore preferenci.
-- pokracuj: obnovi pozastavenou praci.
-- nacist: overi a nacte zmenenou konfiguraci.
-- restart: ukonci aktualni hledani a spusti nove od zacatku.
-- konec: ukonci vypocet a aplikaci.
+Hledání probíhá ve více samostatných procesech. Uživatel může sledovat stav, výpočet pozastavit, obnovit, restartovat nebo načíst nové zadání.
 
-Po spusteni aplikace se hledani automaticky nezahajuje.
+Všechny přijaté rozpisy se ukládají do souborů. Výsledky lze zobrazovat a exportovat do CSV. Funkcí navíc je přehled vytížení lékařů a hodnocení nezávazných preferencí.
 
-## Rezimy hledani
+## Ovládání
 
-- vse: prohleda vsechny moznosti.
-- limit: prijme nejvyse limit_reseni rozpisu celkem
-  pres vsechny pracovni procesy.
-- timeout: hleda po dobu timeout_s sekund.
+| Příkaz | Význam |
+|---|---|
+| `start` | Zahájí hledání podle načteného nastavení. |
+| `stav` | Zobrazí stav úloh, PID pracovníků a počty výsledků a uzlů. |
+| `vysledky` | Zobrazí jednu ukázku z každé dokončené úlohy, která našla řešení. |
+| `nejlepsi` | Po dokončení úloh zobrazí rozpis s nejvyšším skóre preferencí. |
+| `export` | Zeptá se na číslo rozpisu a vytvoří rozpis a vytížení v CSV. |
+| `pauza` | Požádá pracovníky o pozastavení. |
+| `pokracuj` | Obnoví pozastavené hledání. |
+| `restart` | Ukončí současný běh a začne znovu se stejným nastavením. |
+| `nacist` | Ověří upravený JSON a při úspěchu připraví nové nastavení. |
+| `pomoc` | Vypíše příkazy. |
+| `konec` | Ukončí pracovníky, zavře soubory a ukončí aplikaci. |
 
-Casovy limit zacina pri zahajeni prace prvniho pracovnika.
-Zahrnuje pripadne pauzy. Priprava procesu se nezapocitava.
-Ukonceni i pauza se provadeji v kontrolnich bodech hledani.
+Po změně souboru konfigurace ho uložte a zadejte `nacist`, potom `start`. Chybná nová konfigurace zachová dosavadní nastavení a výpočet. `restart` soubor znovu nenačítá.
 
-## Struktura programu
+Po změně Python kódu je nutné aplikaci znovu spustit. Prázdný vstup se ignoruje, neznámý příkaz zobrazí nápovědu. Ctrl+C a konec vstupu rovněž vyvolají úklid.
 
-- src/planovac.py: prikazove ovladani a zobrazeni rozpisu.
-- src/konfigurace.py: nacteni a kontrola konfigurace.
-- src/pravidla.py: kontrola prirazeni lekare ke sluzbe.
-- src/hledani.py: postupne sestavovani rozpisu backtrackingem.
-- src/paralelni.py: rozdeleni uloh a rizeni pracovnich procesu.
+## Konfigurace
 
-Prace se deli podle prvniho clena skupiny na prvni denni
-sluzbe, podle poradi lekaru v konfiguraci.
+Vstupem je `config/nemocnice.json` v UTF-8. Používejte platný JSON s dvojitými uvozovkami, bez komentářů a přebytečných čárek.
 
-Skupiny se vytvareji postupne v pracovnich procesech.
-Kazda skupina patri prave do jedne ulohy.
+Povinné jsou pouze `lekari`, `datum_od` a `pocet_dnu`. Minimální příklad:
 
-Kazdy rozpis patri prave do jedne takove vetve.
-Skupiny lekaru se vytvareji bez rozlisovani poradi.
+```json
+{
+  "lekari": ["Adam", "Barbora"],
+  "datum_od": "2027-01-04",
+  "pocet_dnu": 2
+}
+```
 
-Sdileny zamek chrani prijeti vysledku a zvyseni globalniho
-pocitadla, aby procesy neprekrocily spolecny limit.
-Sdilene udalosti slouzi k pozastaveni a ukonceni prace.
-
-Prikazy uzivatele se smeruji pomoci slovniku, ktery
-propojuje nazvy prikazu s funkcemi nebo metodami.
-
-Hlavni smycka nacte prikaz, vybere odpovidajici funkci
-a zavola ji. Slozitejsi prikazy maji samostatne funkce.
-Neznamy prikaz zobrazi napovedu, prazdny vstup se ignoruje.
-
-## Dosavadni rucni overeni
-
-Zakladni scenar: Adam, Barbora a Cyril, dva vsedni dny,
-jeden lekar na kazde sluzbe. Cyril muze pouze na nocni,
-po nocni je zakazana denni sluzba nasledujiciho dne.
-
-| Kontrola | Ocekavany vysledek | Pozorovany vysledek |
+| Položka | Význam a povolené hodnoty | Výchozí hodnota |
 |---|---|---|
-| Jeden proces, uplne hledani | 12 rozpisu | 12 rozpisu |
-| Dva procesy, uplne hledani | 12 rozpisu | 12 rozpisu |
-| Limit 5 | Presne 5 rozpisu | 5 rozpisu |
-| Limit 20 | Vycerpani moznosti, 12 rozpisu | 12 rozpisu |
-| Restart | Nove pocitani od nuly | Overeno |
-| Zobrazeni ukazek | Dve platne ukazky | Overeno |
+| `lekari` | Neprázdný seznam jedinečných neprázdných jmen. | Povinné |
+| `datum_od` | První datum ve formátu RRRR-MM-DD. | Povinné |
+| `pocet_dnu` | Celé číslo 1–366. | Povinné |
+| `obsazeni` | Objekt s kladnými celými počty `denni` a `nocni`. | Obě 1 |
+| `obsazeni_vikend` | Stejné nastavení pro sobotu a neděli. | Jako `obsazeni` |
+| `zmeny_obsazeni` | Seznam výjimek s `od`, `do`, `denni`, `nocni`. | `[]` |
+| `nedostupnost` | Objekt jméno → seznam zakázaných dat. | `{}` |
+| `povolene_sluzby` | Objekt jméno → neprázdný seznam `denni`/`nocni`. | Neuvedení smějí oba typy |
+| `povolene_sluzby_v_obdobi` | Seznam pravidel s `lekar`, `od`, `do`, `sluzby`. | `[]` |
+| `jen_pracovni_dny` | Seznam lékařů, kteří nesmějí o víkendu. | `[]` |
+| `odpocinek_po_nocni` | `true` zakazuje denní následující den po noční. | `false` |
+| `kvalifikace` | Objekt jméno → seznam názvů kvalifikací. | `{}` |
+| `pozadovane_kvalifikace` | Objekt `denni`/`nocni` → seznam požadovaných kvalifikací. | Prázdné seznamy |
+| `doprovod` | Objekt jméno → neprázdný seznam možných kolegů. | `{}` |
+| `neslucitelni` | Seznam zakázaných dvojic lékařů. | `[]` |
+| `omezeni_dvojic` | Seznam pravidel s `lekari`, `povolene_dny` a volitelně `od`, `do`. | `[]` |
+| `limity_sluzeb` | Seznam pravidel s `lekar`, `od`, `do`, `min`, `max` a volitelně `typ`. | `[]` |
+| `max_dnu_po_sobe` | Objekt jméno → kladné maximum pracovních dnů za sebou. | `{}` |
+| `max_nocnich_po_sobe` | Objekt jméno → kladné maximum nočních v sousedních dnech. | `{}` |
+| `preference` | Objekt jméno → upřednostněná `denni` nebo `nocni`. | `{}` |
+| `pocet_procesu` | Celé číslo 1–61. Skutečný počet nepřekročí počet úloh. | 2 |
+| `rezim` | `vse`, `limit` nebo `timeout`. | `vse` |
+| `limit_reseni` | Kladný celý počet výsledků pro režim `limit`. | 1 |
+| `timeout_s` | Kladný celý počet sekund pro režim `timeout`. | 10 |
 
-Na delsim obdobi bylo overeno:
-- Pozastaveni dvou pracovnich procesu: pocitadla zustala stejna.
-- Pokracovani: pocitadla obou procesu znovu rostla.
-- Timeout 15 sekund: zastavil rozbehnute hledani.
-- Spolecny termin se pocita od zahajeni prace prvniho pracovnika.
+Program seznam `dny` odvozuje ze začátku a délky období. Neznámé hlavní položky odmítá, aby překlep nezpůsobil ignorování pravidla. Jména a názvy kvalifikací se porovnávají přesně.
 
-### Kvalifikace a vztahy
+### Význam pravidel
 
-Scenar: sest lekaru, jeden den, tri lekari na kazde sluzbe.
-Adam a Barbora maji chirurgii, ktera je povinna na obou sluzbach.
+- Každý lékař smí mít maximálně jednu službu denně.
+- Intervaly zahrnují obě krajní data a musí ležet v plánovaném období.
+- Výjimka obsazení má přednost před víkendovým i základním nastavením. Výjimky se nesmějí překrývat.
+- Dostupnost v období nahrazuje základní povolené typy daného lékaře. Prázdné `sluzby` znamenají dovolenou. Ostatní omezení zůstávají platná. Intervaly stejného lékaře se nesmějí překrývat.
+- Každou požadovanou kvalifikaci musí mít alespoň jeden člen skupiny. Jeden lékař může splnit více kvalifikací.
+- `doprovod` vyžaduje alespoň jednoho uvedeného kolegu na stejné službě.
+- U podmíněných dvojic je pondělí 0 a neděle 6. Prázdné `povolene_dny` společnou službu zakazují. Bez `od` a `do` platí pravidlo pro celé období. Neruší úplný zákaz v `neslucitelni`.
+- Typ limitu je `vse`, `denni` nebo `nocni`; při neuvedení se použije `vse`. Minimum může být 0, maximum musí být alespoň minimum. Více limitů platí současně.
 
-| Nastaveni | Ocekavano | Pozorovano |
+Příklad alespoň jedné denní služby Hany v konkrétním týdnu:
+
+```json
+{
+  "lekar": "Hana",
+  "od": "2027-01-04",
+  "do": "2027-01-10",
+  "typ": "denni",
+  "min": 1,
+  "max": 7
+}
+```
+
+Toto pravidlo patří do seznamu `limity_sluzeb`. Pro další týdny se přidají další intervaly.
+
+Preference přidává jeden bod za každou službu odpovídající přání lékaře. Jiný typ přidává nula bodů, ale rozpis nevyřazuje. Při shodě skóre se vybere nižší číslo výsledku.
+
+## Režimy hledání
+
+- `vse`: prohledání všech možností.
+- `limit`: nejvýše N různých rozpisů celkem přes všechny pracovníky. Pokud existuje méně řešení, hledání skončí jejich vyčerpáním.
+- `timeout`: zastavení po zadaném čase.
+
+Čas se měří od zahájení práce prvního pracovníka, včetně pauz. Příprava procesů se nezapočítává. Pauza a ukončení nastávají v kontrolních bodech.
+
+Při limitu nebo timeoutu znamená „nejlepší“ pouze nejlepší uložený rozpis, nikoliv prokázané optimum neprohledané části.
+
+## Architektura a průběh
+
+| Soubor | Odpovědnost |
+|---|---|
+| `src/planovac.py` | Konzole, slovník příkazů a zobrazení. |
+| `src/konfigurace.py` | Načtení, kontrola a výchozí hodnoty konfigurace. |
+| `src/pravidla.py` | Omezení jednotlivců a skupin, počítání a hodnocení. |
+| `src/hledani.py` | Sestavování rozpisů backtrackingem. |
+| `src/paralelni.py` | Řízení procesů, sdílený stav a přijetí výsledků. |
+| `src/vystup.py` | Čtení výsledků a export CSV. |
+| `src/zaznamy.py` | Souborové logování. |
+
+```mermaid
+flowchart TD
+    O["planovac.py"] --> K["konfigurace.py"]
+    O --> R["paralelni.py"]
+    R --> P["Pracovní procesy"]
+    P --> H["hledani.py"]
+    H --> A["pravidla.py"]
+    P --> D["JSONL výsledky"]
+    R --> V["vystup.py"]
+    D --> V
+    R --> L["zaznamy.py"]
+    P --> L
+```
+
+Příkazy se směrují pomocí slovníku funkcí a metod. Jde o jednoduché směrování příkazů, nikoliv plnou objektovou implementaci vzoru Command.
+
+Backtracking přidá skupinu, ověří omezení, prozkoumá pokračování a skupinu odebere. `combinations` nerozlišuje pořadí lékařů uvnitř skupiny. `yield` předává výsledky postupně bez seznamu všech řešení v paměti.
+
+Úlohy se dělí podle prvního člena první skupiny v pořadí konfigurace. Další členové se vybírají jen z pozdějších jmen, takže každý rozpis patří právě do jedné úlohy. Skupiny vznikají až v pracovních procesech.
+
+Používáme `ProcessPoolExecutor` se způsobem spuštění `spawn`. Manager poskytuje sdílené události, zámek a slovníky. Události řídí pauzu a konec. Zámek chrání číslo výsledku, zápis, čítač a dosažení společného limitu.
+
+Před hledáním se kontroluje zjevný nedostatek dostupných lékařů. Během hledání se odmítají i větve, ve kterých už nezbývá dost dnů pro splnění minim.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pripraveno: platná konfigurace
+    Pripraveno --> Hleda: start
+    Pripraveno --> Hotovo: předkontrola zjistí nulu řešení
+    Hleda --> Pauza: pauza
+    Pauza --> Hleda: pokracuj
+    Hleda --> Hotovo: dokončení, limit nebo chyba
+    Pauza --> Hotovo: timeout
+    Hotovo --> Hleda: restart
+    Hleda --> Hleda: restart s úklidem
+    Pauza --> Hleda: restart s úklidem
+    Hleda --> Pripraveno: nacist platné nastavení
+    Pauza --> Pripraveno: nacist platné nastavení
+    Hotovo --> Pripraveno: nacist platné nastavení
+    Pripraveno --> [*]: konec
+    Hleda --> [*]: konec s úklidem
+    Pauza --> [*]: konec s úklidem
+    Hotovo --> [*]: konec s úklidem
+```
+
+## Výstupy a logování
+
+Každý běh vytvoří vlastní složku `vystupy/čas_náhodnáčást/`. Obsahuje kopii konfigurace, hlavní log a soubory jednotlivých úloh. Složky běhů se nepřepisují ani neodesílají do Gitu.
+
+| Soubor | Obsah |
+|---|---|
+| `konfigurace.json` | Načtené nastavení včetně doplněných hodnot a dnů. |
+| `aplikace.log` | Příprava, ovládání, chyby a úklid hlavního procesu. |
+| `uloha_XXXX.log` | Čas, PID, vlákno, stav, čítače a výjimky úlohy. |
+| `uloha_XXXX.jsonl` | Všechny přijaté rozpisy úlohy, jeden JSON na řádek. |
+| `rozpis_XXXXXX.csv` | `datum;sluzba;lekar` |
+| `vytizeni_XXXXXX.csv` | `lekar;denni;nocni;celkem;hodiny` |
+
+Příklad JSONL:
+
+```json
+{"cislo":1,"rozpis":[["Adam"],["Barbora"]],"skore":2}
+```
+
+Skupiny jsou v pořadí denní, noční pro každý den. Čísla jsou jedinečná v rámci běhu a mohou být mezi soubory promíchaná. Ukázky zobrazují skutečná čísla pro export. Prázdný soubor úlohy je přípustný.
+
+JSON a JSONL používají UTF-8. CSV má záhlaví, středník a UTF-8 s BOM pro Excel. Každé přiřazení lékaře ke službě má vlastní řádek. Vytížení zahrnuje i lékaře bez služby a hodiny počítá jako počet služeb × 12. Opakovaný export stejného čísla přepíše jeho CSV, nikoliv JSONL.
+
+Výsledky se průběžně zapisují a flushují. To nezaručuje zachování posledního zápisu při výpadku napájení. Po pádu lze analyzovat logy a úplné JSONL řádky, ale hledání se automaticky neobnoví.
+
+## Chyby a omezení
+
+| Situace | Reakce |
+|---|---|
+| Neplatný JSON, datum, typ nebo neznámý lékař | Chyba konfigurace. |
+| Chybné nové nastavení při `nacist` | Původní běh zůstane zachovaný. |
+| Nedostatek personálu nebo neslučitelná pravidla | Nula řešení. |
+| Neexistující export nebo export před dokončením | Chybová zpráva, konzole pokračuje. |
+| Chyba zápisu nebo pracovníka | Zpráva, dostupný log chyby a požadavek na zastavení pracovníků. |
+| Selhání přípravy procesů | Chybová zpráva a úklid vytvořených prostředků. |
+
+Historie služeb před začátkem období není známá. Svátky ani skutečné zákonné přestávky se automaticky nezohledňují.
+
+Hledání může mít exponenciální rozsah. Zápis pod společným zámkem a komunikace procesů omezují zrychlení. U malých vstupů může jeden proces stihnout více úloh; více procesů nemusí znamenat rychlejší běh.
+
+Stav úloh se hlásí přibližně po půl sekundě, proto se může lišit od okamžitého čítače. Kooperativní ukončení není pevnou časovou zárukou při zablokovaném systémovém I/O. Velké výstupy mohou zaplnit disk, proto jsou dostupné limity. Export prochází uložené soubory postupně.
+
+Dvě instance mají oddělené výstupní složky. Sdílenou konfiguraci je vhodné upravovat jen jedním editorem. Aplikace nepoužívá databázi, síťové API ani externí služby; procesy komunikují místním IPC standardní knihovny.
+
+## Ověření a testování
+
+Testování probíhalo postupně v konzoli a kontrolou uložených souborů.
+
+| Scénář | Očekáváno | Pozorováno |
 |---|---:|---:|
-| Pouze kvalifikace | 12 | 12 |
-| Navic Cyril vyzaduje Adama | 6 | 6 |
-| Navic Cyril nesmi slouzit s Danou | 4 | 4 |
+| Cyril pouze noční, dva dny, odpočinek po noční; 1 i 2 procesy | 12 | 12 |
+| Stejný scénář s limitem 5 / 20 | 5 / 12 | 5 / 12 |
+| Tři lékaři, dva dny bez omezení | 36 | 36 |
+| Adam nejvýše jednou / přesně dvakrát; oba s Barborou přesně dvakrát | 20 / 16 / 4 | 20 / 16 / 4 |
+| Kvalifikace, přidaný doprovod a zákaz dvojice | 12 / 6 / 4 | 12 / 6 / 4 |
+| Proměnlivé obsazení v pátek a sobotu | 72 / 48 / 0 | 72 / 48 / 0 |
+| Omezení pracovních dnů a nočních za sebou | 216 / 152 / 176 / 136 | Shodné |
+| Změny dostupnosti Cyrila v období | 16 / 24 / 12 | Shodné |
+| Podmíněné dvojice podle dne a období | 36 / 24 / 16 / 24 | Shodné |
+| Dva lékaři, limit denních služeb Adama | 3 / 1 / 1 | Shodné |
+| Čtyři lékaři, jeden den, obsazení 2+2; dva nedostupní / všichni dostupní | 0 / 6 | 0 / 6 |
 
-### Limity poctu sluzeb
+Dále bylo ověřeno:
 
-Tri lekari, dva dny, jeden lekar na kazde sluzbe.
-Odpocinek po nocni je pro tento test vypnuty.
+- Dva různé pracovní procesy se pozastavily; čítače stály a po pokračování rostly.
+- Timeout zastavil rozběhnuté hledání.
+- Restart začal znovu bez přičítání starých výsledků.
+- Ukládání bez limitu zachovalo 36 výsledků; s limitem přesně 5.
+- Číslo zobrazené ukázky odpovídalo stejnému exportovanému rozpisu.
+- Prohození preferencí změnilo nejlepší rozpis, nikoliv počet řešení.
+- Chybná nová konfigurace zachovala předchozí stav.
+- Překročení kalendáře, nepovolený rozsah a neznámý hlavní klíč vyvolaly chybu.
+- Program byl spuštěn v samostatném PowerShellu bez IDE.
 
-| Pravidla | Ocekavano | Pozorovano |
-|---|---:|---:|
-| Bez limitu | 36 | 36 |
-| Adam nejvyse jednou | 20 | 20 |
-| Adam presne dvakrat | 16 | 16 |
-| Adam i Barbora presne dvakrat | 4 | 4 |
+Krátký automatický test kontrolních bodů se spouští:
 
-### Promenlive obsazeni
+```powershell
+py test/test_reakce.py
+```
 
-Ctyri lekari, patek a sobota, odpocinek po nocni vypnuty.
+Ověřuje reakci na zastavení i během zamítání neplatných skupin. Výsledek při provedené kontrole: 1 test, OK. Výše uvedené ruční kontroly nejsou vydávány za výsledky další automatické sady.
 
-| Nastaveni | Ocekavano | Pozorovano |
-|---|---:|---:|
-| Patek 1+1, sobota 2+2 | 72 | 72 |
-| Vyjimka: sobota 3+1 | 48 | 48 |
-| Vyjimka: sobota 3+2 | 0 | 0 |
+## Autorství, závislosti a historie
 
-Konkretni zmena obsazeni ma prednost pred vikendovym
-i beznym nastavenim. Obdobi zmen se nesmeji prekryvat.
+Kód a dokumentace vznikaly postupně s pomocí asistenta ChatGPT. Za převzatou podobu, ověření a schopnost vysvětlit kód odpovídá autor.
 
-### Sluzby za sebou
+Projekt používá standardní knihovnu Pythonu 3.12.3, zejména `json`, `pathlib`, `datetime`, `itertools`, `multiprocessing`, `concurrent.futures`, `logging`, `csv`, `uuid` a `unittest`. Moduly nemají samostatné verze; podmínky Pythonu a standardní knihovny jsou součástí jeho instalace. Nejsou přibalené externí knihovny ani kód stažený z cizích repozitářů. Samostatnou licenci vlastního projektu zatím autor neurčil.
 
-Nastaveni max_dnu_po_sobe omezuje pocet pracovnich dnu
-za sebou pro jednotlive lekare.
+| Etapa | Obsah |
+|---|---|
+| Základ | Konfigurace, validace a backtracking. |
+| Rozšíření | Paralelní procesy, ovládání, limity, pravidla a výstupy. |
+| Verze 1.0 | Preference, změny nastavení za běhu, předkontroly a dokončovací opravy. |
 
-Nastaveni max_nocnich_po_sobe omezuje pocet nocnich sluzeb
-v sousednich dnech.
-
-Pravidla zohlednuji pouze planovane obdobi.
-Sluzby pred jeho zacatkem aplikace nezna.
-
-Test: tri lekari, tri dny, obsazeni 1+1,
-odpocinek po nocni vypnuty.
-
-| Pravidla pro Adama | Ocekavano | Pozorovano |
-|---|---:|---:|
-| Bez omezeni rad | 216 | 216 |
-| Nejvyse dva pracovni dny za sebou | 152 | 152 |
-| Nejvyse jedna nocni za sebou | 176 | 176 |
-| Obe omezeni soucasne | 136 | 136 |
-
-### Dostupnost podle obdobi
-
-Povolene_sluzby_v_obdobi nastavuje lekare, datum od,
-datum do a seznam povolenych sluzeb.
-
-V danem obdobi nahrazuje bezne povolene_sluzby.
-Prazdny seznam znamena zakaz vsech sluzeb.
-Ostatni omezeni zustavaji platna.
-Obdobi stejneho lekare se nesmeji prekryvat.
-
-Test: tri lekari, dva dny, obsazeni 1+1,
-odpocinek po nocni vypnuty.
-
-| Cyrilova dostupnost | Ocekavano | Pozorovano |
-|---|---:|---:|
-| Oba dny pouze denni | 16 | 16 |
-| Druhy den denni i nocni | 24 | 24 |
-| Prvni den nedostupny, druhy den oba typy | 12 | 12 |
-
-### Automaticky test reakce hledani
-
-Spusteni z hlavni slozky projektu:
-
-    py test/test_reakce.py
-
-Test overuje, ze hledani vola kontrolni funkci i pri
-prochazeni neplatnych skupin a predava pozadavek na zastaveni.
-Vysledek: 1 test, OK.
-
-Byla take rucne overena shoda cisla zobrazene ukazky
-s cislem pouzitym pri exportu.
-
-### Podminene vztahy lekaru
-
-Omezeni_dvojic urcuje dvojici lekaru a povolene dny
-jejich spolecne sluzby: pondeli 0 az nedele 6.
-
-Volitelne od a do omezuji platnost pravidla na obdobi.
-Bez nich pravidlo plati pro cele planovane obdobi.
-Prazdne povolene_dny zakazuji spolecnou sluzbu v danem obdobi.
-
-Pravidlo spolecnou sluzbu nevyzaduje.
-Nerusi ostatni omezeni ani uplny zakaz v neslucitelni.
-
-Test: ctyri lekari, patek a sobota, obsazeni 2+2.
-
-| Omezeni Adama a Barbory | Ocekavano | Pozorovano |
-|---|---:|---:|
-| Bez omezeni | 36 | 36 |
-| Spolecne pouze o vikendu | 24 | 24 |
-| Spolecne ani jeden den | 16 | 16 |
-| Zakaz pouze v sobotu | 24 | 24 |
-
-### Nezavazne preference
-
-Preference prirazuji lekarum uprednostnovany typ sluzby:
-denni nebo nocni.
-
-Kazde prirazeni odpovidajici preferenci prida rozpisu
-jeden bod. Ostatni prirazeni maji nula bodu.
-Preference nevyrazuji jinak platne rozpisy.
-
-Prikaz nejlepsi po dokonceni vypoctu zobrazi rozpis
-s nejvyssim skore mezi ulozenymi vysledky.
-Pri shode vybere rozpis s nizsim cislem.
-
-Pri limitu poctu vysledku nebo casovem limitu nemusi jit
-o nejlepsi existujici rozpis, protoze hledani nebylo uplne.
-
-Overeni: dva lekari, jeden den, dva platne rozpisy.
-Pri preferenci Adam denni a Barbora nocni byl vybran
-odpovidajici rozpis se skore 2. Po prohozeni preferenci
-byl vybran opacny rozpis, opet se skore 2.
-
-### Limity podle typu sluzby
-
-Pravidlo v limity_sluzeb muze obsahovat typ:
-vse, denni nebo nocni. Pokud typ chybi, pocitaji se vsechny sluzby.
-
-Overeno pro dva lekare a dva dny:
-- Adam alespon jednu denni, nejvyse dve: 3 rozpisy.
-- Adam zadnou denni: 1 rozpis.
-- Adam presne dve denni: 1 rozpis.
-
-Pri prekroceni rozsahu kalendare se zobrazi chyba konfigurace
-misto neosetreneho padu aplikace.
-
-## Export rozpisu a prehled vytizeni
-
-Po dokonceni hledani lze prikazem export vybrat cislo
-ulozeneho rozpisu. Export je dostupny take po zastaveni
-na limitu poctu vysledku nebo casovem limitu.
-
-Vzniknou dva soubory v aktualni slozce behu:
-
-- rozpis_XXXXXX.csv: datum, sluzba, lekar.
-  Kazdy radek predstavuje jednoho lekare na jedne sluzbe.
-- vytizeni_XXXXXX.csv: lekar, denni, nocni, celkem, hodiny.
-  Obsahuje i lekare s nulovym poctem sluzeb.
-
-CSV pouziva oddelovac strednik, zahlavi a kodovani UTF-8
-s BOM pro snazsi otevreni v Excelu.
-
-Hodiny se pocitaji jako pocet sluzeb krat 12.
-Prehled vytizeni pouze vyhodnocuje vybrany rozpis;
-sam o sobe nezajistuje rovnomerne rozdeleni sluzeb.
-
-Opakovany export stejneho rozpisu prepise jeho CSV soubory.
-Zdrojove vysledky JSONL zustavaji zachovane.
-Neexistujici cislo rozpisu je oznameno chybovou zpravou.
-
-## Aktualni omezeni a rozpracovane casti
-
-- Uchovava se pouze jeden priklad z kazde vetve.
-  Vsechny nalezene rozpisy se zatim neukladaji.
-- Pocet lekaru na denni a nocni sluzbe je zatim stejny
-  po cele planovane obdobi.
-- Chybi kvalifikace, vztahy mezi lekari a limity poctu sluzeb.
-- Chybi trvale logovani, export a dokonceni dokumentace.
-- Pri testovani byla pozorovana dlouha priprava procesu.
-  Pricina zatim nebyla zjistena.
-- Funkcnost na skolnim PC zatim nebyla overena.
+Podrobná historie změn je v Git repozitáři. Známými omezeními zůstávají neznámá historie před obdobím, neobnovování výpočtu po pádu a nároky velkých výpočtů na čas a disk.
