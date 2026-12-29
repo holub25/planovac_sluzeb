@@ -1,14 +1,30 @@
 {
   "lekari": ["Adam", "Barbora", "Cyril"],
   "datum_od": "2027-01-04",
-  "pocet_dnu": 3,
+  "pocet_dnu": 2,
   "obsazeni": {
     "denni": 1,
     "nocni": 1
   },
   "nedostupnost": {},
   "odpocinek_po_nocni": false,
-  "povolene_sluzby": {},
+  "povolene_sluzby": {
+    "Cyril": ["denni"]
+  },
+  "povolene_sluzby_v_obdobi": [
+  {
+    "lekar": "Cyril",
+    "od": "2027-01-04",
+    "do": "2027-01-04",
+    "sluzby": []
+  },
+  {
+    "lekar": "Cyril",
+    "od": "2027-01-05",
+    "do": "2027-01-05",
+    "sluzby": ["denni", "nocni"]
+  }
+],
   "jen_pracovni_dny": [],
   "pocet_procesu": 2,
   "rezim": "vse",

@@ -128,6 +128,25 @@ odpocinek po nocni vypnuty.
 | Nejvyse jedna nocni za sebou | 176 | 176 |
 | Obe omezeni soucasne | 136 | 136 |
 
+### Dostupnost podle obdobi
+
+Povolene_sluzby_v_obdobi nastavuje lekare, datum od,
+datum do a seznam povolenych sluzeb.
+
+V danem obdobi nahrazuje bezne povolene_sluzby.
+Prazdny seznam znamena zakaz vsech sluzeb.
+Ostatni omezeni zustavaji platna.
+Obdobi stejneho lekare se nesmeji prekryvat.
+
+Test: tri lekari, dva dny, obsazeni 1+1,
+odpocinek po nocni vypnuty.
+
+| Cyrilova dostupnost | Ocekavano | Pozorovano |
+|---|---:|---:|
+| Oba dny pouze denni | 16 | 16 |
+| Druhy den denni i nocni | 24 | 24 |
+| Prvni den nedostupny, druhy den oba typy | 12 | 12 |
+
 ## Export rozpisu a prehled vytizeni
 
 Po dokonceni hledani lze prikazem export vybrat cislo

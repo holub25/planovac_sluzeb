@@ -10,9 +10,7 @@ def muze_slouzit(lekar, index_sluzby, rozpis, konfigurace):
     if den in konfigurace["nedostupnost"].get(lekar, []):
         return False
 
-    povolene = konfigurace["povolene_sluzby"].get(
-        lekar, ["denni", "nocni"]
-    )
+    povolene = povolene_sluzby_pro_den(lekar, den, konfigurace)
 
     if typ not in povolene:
         return False
@@ -167,3 +165,15 @@ def dodrzuje_rady(lekar, index_sluzby, rozpis, konfigurace):
             return False
 
     return True
+
+def povolene_sluzby_pro_den(lekar, den, konfigurace):
+    for pravidlo in konfigurace["povolene_sluzby_v_obdobi"]:
+        if pravidlo["lekar"] != lekar:
+            continue
+
+        if pravidlo["od"] <= den <= pravidlo["do"]:
+            return pravidlo["sluzby"]
+
+    return konfigurace["povolene_sluzby"].get(
+        lekar, ["denni", "nocni"]
+    )

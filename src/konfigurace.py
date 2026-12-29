@@ -225,6 +225,7 @@ def nacti_konfiguraci(cesta):
     over_limity_sluzeb(konfigurace)
     over_promenne_obsazeni(konfigurace)
     over_pravidla_rad(konfigurace)
+    over_sluzby_v_obdobi(konfigurace)
 
     return konfigurace
 
@@ -339,3 +340,53 @@ def over_pravidla_rad(konfigurace):
                 )
 
         konfigurace[polozka] = pravidla
+
+def over_sluzby_v_obdobi(konfigurace):
+    pravidla = konfigurace.get("povolene_sluzby_v_obdobi", [])
+
+    if not isinstance(pravidla, list):
+        raise ValueError("Povolene sluzby v obdobi musi byt seznam.")
+
+    overene = []
+
+    for pravidlo in pravidla:
+        if not isinstance(pravidlo, dict):
+            raise ValueError("Pravidlo dostupnosti musi byt JSON objekt.")
+
+        lekar = pravidlo.get("lekar")
+
+        if lekar not in konfigurace["lekari"]:
+            raise ValueError(f"Neznamy lekar v dostupnosti: {lekar}")
+
+        od = pravidlo.get("od")
+        do = pravidlo.get("do")
+
+        if od not in konfigurace["dny"] or do not in konfigurace["dny"]:
+            raise ValueError(
+                "Obdobi dostupnosti musi lezet v planovanem obdobi."
+            )
+
+        if od > do:
+            raise ValueError("Zacatek dostupnosti nesmi byt po jejim konci.")
+
+        sluzby = pravidlo.get("sluzby")
+
+        if not isinstance(sluzby, list):
+            raise ValueError("Sluzby v obdobi musi byt seznam.")
+
+        for typ in sluzby:
+            if typ not in ("denni", "nocni"):
+                raise ValueError(f"Neznamy typ sluzby: {typ}")
+
+        for predchozi in overene:
+            if predchozi["lekar"] != lekar:
+                continue
+
+            if od <= predchozi["do"] and do >= predchozi["od"]:
+                raise ValueError(
+                    f"Obdobi dostupnosti lekare {lekar} se prekryvaji."
+                )
+
+        overene.append(pravidlo)
+
+    konfigurace["povolene_sluzby_v_obdobi"] = pravidla
