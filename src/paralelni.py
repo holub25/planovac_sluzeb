@@ -10,13 +10,16 @@ from hledani import najdi_rozpisy
 from pravidla import pozadovany_pocet
 from zaznamy import vytvor_logger, zavri_logger
 from vystup import vytvor_export
-from pravidla import ohodnot_rozpis
+from pravidla import ohodnot_rozpis, nedostatek_personalu
 
 class UkonceniHledani(Exception):
     pass
 
 
 def priprav_ulohy(konfigurace):
+    if nedostatek_personalu(konfigurace) is not None:
+        return []
+
     prvni_den = konfigurace["dny"][0]
     pocet = pozadovany_pocet(prvni_den, "denni", konfigurace)
 
@@ -242,7 +245,11 @@ class RizeniVypoctu:
         })
 
         if not ulohy:
-            print("Prvni sluzbu nelze obsadit. Pocet rozpisu: 0.")
+            duvod = (
+                    nedostatek_personalu(self.konfigurace)
+                    or "Prvni sluzbu nelze obsadit"
+            )
+            print(f"Bez reseni: {duvod}. Pocet rozpisu: 0.")
             return
 
         nazev_behu = (

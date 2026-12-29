@@ -258,3 +258,38 @@ def ohodnot_rozpis(rozpis, konfigurace):
                 skore += 1
 
     return skore
+
+def nedostatek_personalu(konfigurace):
+    for den in konfigurace["dny"]:
+        dostupni = {
+            "denni": set(),
+            "nocni": set(),
+        }
+
+        vikend = date.fromisoformat(den).weekday() >= 5
+
+        for lekar in konfigurace["lekari"]:
+            if den in konfigurace["nedostupnost"].get(lekar, []):
+                continue
+
+            if vikend and lekar in konfigurace["jen_pracovni_dny"]:
+                continue
+
+            for typ in povolene_sluzby_pro_den(lekar, den, konfigurace):
+                dostupni[typ].add(lekar)
+
+        denni = pozadovany_pocet(den, "denni", konfigurace)
+        nocni = pozadovany_pocet(den, "nocni", konfigurace)
+
+        if len(dostupni["denni"]) < denni:
+            return f"{den}: nedostatek lekaru na denni sluzbu"
+
+        if len(dostupni["nocni"]) < nocni:
+            return f"{den}: nedostatek lekaru na nocni sluzbu"
+
+        vsichni = dostupni["denni"] | dostupni["nocni"]
+
+        if len(vsichni) < denni + nocni:
+            return f"{den}: nedostatek ruznych lekaru pro obe sluzby"
+
+    return None
