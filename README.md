@@ -54,7 +54,12 @@ Ukonceni i pauza se provadeji v kontrolnich bodech hledani.
 - src/hledani.py: postupne sestavovani rozpisu backtrackingem.
 - src/paralelni.py: rozdeleni uloh a rizeni pracovnich procesu.
 
-Prace se deli podle obsazeni prvni denni sluzby.
+Prace se deli podle prvniho clena skupiny na prvni denni
+sluzbe, podle poradi lekaru v konfiguraci.
+
+Skupiny se vytvareji postupne v pracovnich procesech.
+Kazda skupina patri prave do jedne ulohy.
+
 Kazdy rozpis patri prave do jedne takove vetve.
 Skupiny lekaru se vytvareji bez rozlisovani poradi.
 

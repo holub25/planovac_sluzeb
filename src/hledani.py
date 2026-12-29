@@ -1,9 +1,16 @@
 from itertools import combinations
 
-from pravidla import muze_slouzit, skupina_vyhovuje, minima_splnena, pozadovany_pocet
+from pravidla import (
+    muze_slouzit,
+    skupina_vyhovuje,
+    minima_splnena,
+    pozadovany_pocet,
+)
 
 
-def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
+def najdi_rozpisy(
+    konfigurace, zacatek=(), kontrola=None, prvni_lekar=None
+):
     rozpis = list(zacatek)
     pocet_sluzeb = len(konfigurace["dny"]) * 2
 
@@ -32,7 +39,28 @@ def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
             if muze_slouzit(lekar, index_sluzby, rozpis, konfigurace):
                 dostupni.append(lekar)
 
-        for skupina in combinations(dostupni, pocet):
+        if index_sluzby == 0 and prvni_lekar is not None:
+            prvni = konfigurace["lekari"][prvni_lekar]
+
+            if prvni not in dostupni:
+                return
+
+            dostupni_set = set(dostupni)
+
+            zbyvajici = [
+                lekar
+                for lekar in konfigurace["lekari"][prvni_lekar + 1:]
+                if lekar in dostupni_set
+            ]
+
+            skupiny = (
+                (prvni,) + zbytek
+                for zbytek in combinations(zbyvajici, pocet - 1)
+            )
+        else:
+            skupiny = combinations(dostupni, pocet)
+
+        for skupina in skupiny:
             if kontrola is not None:
                 kontrola(False)
 

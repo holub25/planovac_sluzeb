@@ -1,14 +1,13 @@
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor
-from itertools import combinations
 from multiprocessing import get_context
 import json
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 from hledani import najdi_rozpisy
-from pravidla import muze_slouzit, skupina_vyhovuje, pozadovany_pocet
+from pravidla import pozadovany_pocet
 from zaznamy import vytvor_logger, zavri_logger
 from vystup import vytvor_export
 
@@ -17,25 +16,19 @@ class UkonceniHledani(Exception):
 
 
 def priprav_ulohy(konfigurace):
-    dostupni = []
-
-    for lekar in konfigurace["lekari"]:
-        if muze_slouzit(lekar, 0, [], konfigurace):
-            dostupni.append(lekar)
-
     prvni_den = konfigurace["dny"][0]
     pocet = pozadovany_pocet(prvni_den, "denni", konfigurace)
-    ulohy = []
 
-    for skupina in combinations(dostupni, pocet):
-        if skupina_vyhovuje(skupina, "denni", konfigurace):
-            ulohy.append(skupina)
+    pocet_uloh = max(
+        0, len(konfigurace["lekari"]) - pocet + 1
+    )
 
-    return ulohy
+    return list(range(pocet_uloh))
 
 
 def spocitej_vetev(
-    konfigurace, skupina, cislo, beh, konec, stavy, limity, zamek, slozka_vysledku
+    konfigurace, prvni_lekar, cislo, beh, konec,
+    stavy, limity, zamek, slozka_vysledku
 ):
     pocet = 0
     uzly = 0
@@ -119,12 +112,17 @@ def spocitej_vetev(
                 Path(slozka_vysledku) / f"uloha_{cislo + 1:04d}.log"
         )
         zaznam = vytvor_logger(cesta_logu)
-        zaznam.info("Zahajeni ulohy, prvni skupina=%s", skupina)
+        zaznam.info(
+            "Zahajeni ulohy, prvni lekar skupiny=%s",
+            konfigurace["lekari"][prvni_lekar],
+        )
         hlas_stav("pracuje")
 
         soubor = cesta.open("x", encoding="utf-8")
         for rozpis in najdi_rozpisy(
-            konfigurace, (skupina,), kontrola
+                konfigurace,
+                kontrola=kontrola,
+                prvni_lekar=prvni_lekar,
         ):
             over_ukonceni()
 
@@ -190,7 +188,7 @@ def spocitej_vetev(
 
     return {
         "pid": pid,
-        "prvni_skupina": skupina,
+        "prvni_lekar": konfigurace["lekari"][prvni_lekar],
         "pocet": pocet,
         "priklad": priklad,
         "cislo_prikladu": cislo_prikladu,
@@ -280,7 +278,7 @@ class RizeniVypoctu:
             mp_context=self.kontext,
         )
 
-        for cislo, skupina in enumerate(ulohy):
+        for cislo, prvni_lekar in enumerate(ulohy):
             self.stavy[cislo] = {
                 "pid": None,
                 "stav": "ceka",
@@ -291,7 +289,7 @@ class RizeniVypoctu:
             vysledek = self.executor.submit(
                 spocitej_vetev,
                 self.konfigurace,
-                skupina,
+                prvni_lekar,
                 cislo,
                 self.beh,
                 self.konec,
