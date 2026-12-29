@@ -71,11 +71,15 @@ def skupina_vyhovuje(skupina, typ_sluzby, konfigurace, den):
     return True
 
 
-def spocitej_sluzby(lekar, rozpis, dny, od, do):
+def spocitej_sluzby(lekar, rozpis, dny, od, do, typ="vse"):
     pocet = 0
 
     for index, skupina in enumerate(rozpis):
         den = dny[index // 2]
+        typ_sluzby = "nocni" if index % 2 == 1 else "denni"
+
+        if typ != "vse" and typ != typ_sluzby:
+            continue
 
         if od <= den <= do and lekar in skupina:
             pocet += 1
@@ -85,9 +89,13 @@ def spocitej_sluzby(lekar, rozpis, dny, od, do):
 
 def maximum_dovoluje(lekar, index_sluzby, rozpis, konfigurace):
     den = konfigurace["dny"][index_sluzby // 2]
+    typ_sluzby = "nocni" if index_sluzby % 2 == 1 else "denni"
 
     for pravidlo in konfigurace["limity_sluzeb"]:
         if pravidlo["lekar"] != lekar:
+            continue
+
+        if pravidlo["typ"] not in ("vse", typ_sluzby):
             continue
 
         if not pravidlo["od"] <= den <= pravidlo["do"]:
@@ -99,6 +107,7 @@ def maximum_dovoluje(lekar, index_sluzby, rozpis, konfigurace):
             konfigurace["dny"],
             pravidlo["od"],
             pravidlo["do"],
+            pravidlo["typ"],
         )
 
         if pocet >= pravidlo["max"]:
@@ -115,6 +124,7 @@ def minima_splnena(rozpis, konfigurace):
             konfigurace["dny"],
             pravidlo["od"],
             pravidlo["do"],
+            pravidlo["typ"],
         )
 
         if pocet < pravidlo["min"]:

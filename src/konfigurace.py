@@ -101,6 +101,13 @@ def nacti_konfiguraci(cesta):
     if type(pocet_dnu) is not int or pocet_dnu < 1:
         raise ValueError("Pocet dnu musi byt kladne cele cislo.")
 
+    try:
+        zacatek + timedelta(days=pocet_dnu - 1)
+    except OverflowError:
+        raise ValueError(
+            "Planovane obdobi presahuje rozsah kalendare."
+        ) from None
+
     dny = []
 
     for posun in range(pocet_dnu):
@@ -263,6 +270,15 @@ def over_limity_sluzeb(konfigurace):
 
         if type(maximum) is not int or maximum < minimum:
             raise ValueError("Maximum musi byt cele cislo alespon rovne minimu.")
+
+        typ = pravidlo.get("typ", "vse")
+
+        if typ not in ("vse", "denni", "nocni"):
+            raise ValueError(
+                "Typ limitu sluzeb musi byt vse, denni nebo nocni."
+            )
+
+        pravidlo["typ"] = typ
 
     konfigurace["limity_sluzeb"] = limity
 

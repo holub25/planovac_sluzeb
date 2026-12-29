@@ -1,11 +1,17 @@
 {
   "lekari": ["Adam", "Barbora"],
   "datum_od": "2027-01-04",
-  "pocet_dnu": 1,
-  "pocet_procesu": 1,
+  "pocet_dnu": 2,
+  "pocet_procesu": 2,
   "rezim": "vse",
-  "preference": {
-  "Adam": "nocni",
-  "Barbora": "denni"
-}
+  "limity_sluzeb": [
+    {
+      "lekar": "Adam",
+      "od": "2027-01-04",
+      "do": "2027-01-05",
+      "typ": "denni",
+      "min": 2,
+      "max": 2
+    }
+  ]
 }

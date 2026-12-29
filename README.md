@@ -228,6 +228,19 @@ Pri preferenci Adam denni a Barbora nocni byl vybran
 odpovidajici rozpis se skore 2. Po prohozeni preferenci
 byl vybran opacny rozpis, opet se skore 2.
 
+### Limity podle typu sluzby
+
+Pravidlo v limity_sluzeb muze obsahovat typ:
+vse, denni nebo nocni. Pokud typ chybi, pocitaji se vsechny sluzby.
+
+Overeno pro dva lekare a dva dny:
+- Adam alespon jednu denni, nejvyse dve: 3 rozpisy.
+- Adam zadnou denni: 1 rozpis.
+- Adam presne dve denni: 1 rozpis.
+
+Pri prekroceni rozsahu kalendare se zobrazi chyba konfigurace
+misto neosetreneho padu aplikace.
+
 ## Export rozpisu a prehled vytizeni
 
 Po dokonceni hledani lze prikazem export vybrat cislo
