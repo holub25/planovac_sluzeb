@@ -147,6 +147,19 @@ odpocinek po nocni vypnuty.
 | Druhy den denni i nocni | 24 | 24 |
 | Prvni den nedostupny, druhy den oba typy | 12 | 12 |
 
+### Automaticky test reakce hledani
+
+Spusteni z hlavni slozky projektu:
+
+    py test/test_reakce.py
+
+Test overuje, ze hledani vola kontrolni funkci i pri
+prochazeni neplatnych skupin a predava pozadavek na zastaveni.
+Vysledek: 1 test, OK.
+
+Byla take rucne overena shoda cisla zobrazene ukazky
+s cislem pouzitym pri exportu.
+
 ## Export rozpisu a prehled vytizeni
 
 Po dokonceni hledani lze prikazem export vybrat cislo

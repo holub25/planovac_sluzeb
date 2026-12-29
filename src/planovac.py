@@ -61,9 +61,11 @@ def main():
                         "dokoncene vetve, ktera nasla reseni."
                     )
 
-                    for cislo, rozpis in enumerate(priklady, start=1):
+                    for ukazka in priklady:
                         vypis_rozpis(
-                            cislo, rozpis, konfigurace["dny"]
+                            ukazka["cislo"],
+                            ukazka["rozpis"],
+                            konfigurace["dny"],
                         )
 
             elif prikaz == "pauza":

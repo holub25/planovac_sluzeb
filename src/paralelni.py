@@ -40,6 +40,7 @@ def spocitej_vetev(
     pocet = 0
     uzly = 0
     priklad = None
+    cislo_prikladu = None
     zaznam = None
     posledni_hlaseni = time.monotonic()
     pid = os.getpid()
@@ -87,7 +88,7 @@ def spocitej_vetev(
 
             raise UkonceniHledani()
 
-    def kontrola():
+    def kontrola(novy_uzel=True):
         nonlocal uzly, posledni_hlaseni
 
         over_ukonceni()
@@ -101,7 +102,8 @@ def spocitej_vetev(
             over_ukonceni()
             hlas_stav("pracuje")
 
-        uzly += 1
+        if novy_uzel:
+            uzly += 1
         ted = time.monotonic()
 
         if ted - posledni_hlaseni >= 0.5:
@@ -152,6 +154,7 @@ def spocitej_vetev(
 
                 if priklad is None:
                     priklad = rozpis
+                    cislo_prikladu = zaznam_rozpisu["cislo"]
 
                 if konfigurace["rezim"] == "limit":
                     if limity["nalezeno"] >= konfigurace["limit_reseni"]:
@@ -190,6 +193,7 @@ def spocitej_vetev(
         "prvni_skupina": skupina,
         "pocet": pocet,
         "priklad": priklad,
+        "cislo_prikladu": cislo_prikladu,
     }
 
 
@@ -361,7 +365,10 @@ class RizeniVypoctu:
             data = vysledek.result()
 
             if data["priklad"] is not None:
-                priklady.append(data["priklad"])
+                priklady.append({
+                    "cislo": data["cislo_prikladu"],
+                    "rozpis": data["priklad"],
+                })
 
         return priklady
 

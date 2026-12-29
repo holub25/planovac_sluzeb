@@ -26,10 +26,16 @@ def najdi_rozpisy(konfigurace, zacatek=(), kontrola=None):
         dostupni = []
 
         for lekar in konfigurace["lekari"]:
+            if kontrola is not None:
+                kontrola(False)
+
             if muze_slouzit(lekar, index_sluzby, rozpis, konfigurace):
                 dostupni.append(lekar)
 
         for skupina in combinations(dostupni, pocet):
+            if kontrola is not None:
+                kontrola(False)
+
             if not skupina_vyhovuje(skupina, typ, konfigurace):
                 continue
 
