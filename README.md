@@ -107,6 +107,30 @@ Ctyri lekari, patek a sobota, odpocinek po nocni vypnuty.
 Konkretni zmena obsazeni ma prednost pred vikendovym
 i beznym nastavenim. Obdobi zmen se nesmeji prekryvat.
 
+## Export rozpisu a prehled vytizeni
+
+Po dokonceni hledani lze prikazem export vybrat cislo
+ulozeneho rozpisu. Export je dostupny take po zastaveni
+na limitu poctu vysledku nebo casovem limitu.
+
+Vzniknou dva soubory v aktualni slozce behu:
+
+- rozpis_XXXXXX.csv: datum, sluzba, lekar.
+  Kazdy radek predstavuje jednoho lekare na jedne sluzbe.
+- vytizeni_XXXXXX.csv: lekar, denni, nocni, celkem, hodiny.
+  Obsahuje i lekare s nulovym poctem sluzeb.
+
+CSV pouziva oddelovac strednik, zahlavi a kodovani UTF-8
+s BOM pro snazsi otevreni v Excelu.
+
+Hodiny se pocitaji jako pocet sluzeb krat 12.
+Prehled vytizeni pouze vyhodnocuje vybrany rozpis;
+sam o sobe nezajistuje rovnomerne rozdeleni sluzeb.
+
+Opakovany export stejneho rozpisu prepise jeho CSV soubory.
+Zdrojove vysledky JSONL zustavaji zachovane.
+Neexistujici cislo rozpisu je oznameno chybovou zpravou.
+
 ## Aktualni omezeni a rozpracovane casti
 
 - Uchovava se pouze jeden priklad z kazde vetve.

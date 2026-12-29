@@ -10,7 +10,7 @@ from uuid import uuid4
 from hledani import najdi_rozpisy
 from pravidla import muze_slouzit, skupina_vyhovuje, pozadovany_pocet
 from zaznamy import vytvor_logger, zavri_logger
-
+from vystup import vytvor_export
 
 class UkonceniHledani(Exception):
     pass
@@ -206,6 +206,7 @@ class RizeniVypoctu:
         self.executor = None
         self.vysledky = []
         self.zaznam = None
+        self.slozka_vysledku = None
 
     def spust(self):
         if self.executor is not None:
@@ -221,6 +222,7 @@ class RizeniVypoctu:
         self.konec.clear()
         self.stavy.clear()
         self.vysledky = []
+        self.slozka_vysledku = None
 
         self.limity.clear()
         self.limity.update({
@@ -245,6 +247,7 @@ class RizeniVypoctu:
             / nazev_behu
         )
         slozka.mkdir(parents=True, exist_ok=False)
+        self.slozka_vysledku = slozka
 
         self.zaznam = vytvor_logger(slozka / "aplikace.log")
         self.zaznam.info(
@@ -361,6 +364,26 @@ class RizeniVypoctu:
                 priklady.append(data["priklad"])
 
         return priklady
+
+    def exportuj(self, cislo):
+        if type(cislo) is not int or cislo < 1:
+            raise ValueError("Cislo rozpisu musi byt kladne cele cislo.")
+
+        if self.slozka_vysledku is None or not self.vysledky:
+            raise ValueError("Nejdrive spust vypocet.")
+
+        if not all(vysledek.done() for vysledek in self.vysledky):
+            raise ValueError("Export je dostupny po dokonceni vypoctu.")
+
+        for vysledek in self.vysledky:
+            vysledek.result()
+
+        cesty = vytvor_export(self.slozka_vysledku, cislo)
+
+        if self.zaznam is not None:
+            self.zaznam.info("Exportovan rozpis cislo %s.", cislo)
+
+        return cesty
 
     def zastav(self):
         if self.zaznam is not None:

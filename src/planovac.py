@@ -31,7 +31,7 @@ def main():
 
     rizeni = RizeniVypoctu(konfigurace)
 
-    print("Prikazy: start, stav, vysledky, pauza, pokracuj, restart, konec")
+    print("Prikazy: start, stav, vysledky, export, pauza, pokracuj, restart, konec")
 
     try:
         while True:
@@ -78,12 +78,23 @@ def main():
                 rizeni.zastav()
                 rizeni.spust()
 
+            elif prikaz == "export":
+                try:
+                    cislo = int(input("Cislo rozpisu: "))
+                    cesty = rizeni.exportuj(cislo)
+
+                    for cesta in cesty:
+                        print(f"Vytvoreno: {cesta}")
+
+                except (ValueError, OSError, RuntimeError) as chyba:
+                    print(f"Export se nezdaril: {chyba}")
+
             elif prikaz == "konec":
                 break
 
             else:
                 print("Neznamy prikaz.")
-                print("Pouzij: start, stav, vysledky, pauza, pokracuj, restart, konec")
+                print("Pouzij: start, stav, vysledky, export, pauza, pokracuj, restart, konec")
 
     except (KeyboardInterrupt, EOFError):
         print("\nUkoncuji aplikaci.")
