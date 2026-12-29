@@ -207,28 +207,59 @@ def spocitej_vetev(
 
 
 class RizeniVypoctu:
-    def __init__(self, konfigurace):
+
+    def __init__(self, konfigurace, slozka_vystupu=None):
         self.konfigurace = konfigurace
+
+        self.slozka_vystupu = (
+            Path(slozka_vystupu)
+            if slozka_vystupu is not None
+            else Path(__file__).resolve().parent.parent / "vystupy"
+        )
+
         self.kontext = get_context("spawn")
         self.spravce = self.kontext.Manager()
-        self.beh = self.spravce.Event()
-        self.konec = self.spravce.Event()
-        self.stavy = self.spravce.dict()
-        self.limity = self.spravce.dict()
-        self.zamek = self.spravce.Lock()
+
+        try:
+            self.beh = self.spravce.Event()
+            self.konec = self.spravce.Event()
+            self.stavy = self.spravce.dict()
+            self.limity = self.spravce.dict()
+            self.zamek = self.spravce.Lock()
+        except Exception:
+            self.spravce.shutdown()
+            raise
+
         self.executor = None
         self.vysledky = []
         self.zaznam = None
         self.slozka_vysledku = None
+        self.bez_uloh = False
 
     def spust(self):
         if self.executor is not None:
             raise ValueError("Vypocet uz byl spusten. Pouzij restart.")
 
-        print(
-            f"Nactene nastaveni: rezim={self.konfigurace['rezim']}, "
-            f"timeout={self.konfigurace['timeout_s']} sekund"
-        )
+        try:
+            self._spust()
+        except Exception:
+            if self.zaznam is not None:
+                self.zaznam.exception("Spusteni vypoctu selhalo.")
+
+            self.zastav()
+            self.vysledky = []
+            self.stavy.clear()
+            self.slozka_vysledku = None
+            self.bez_uloh = False
+            raise
+
+    def _spust(self):
+
+        if self.zaznam is not None:
+            zavri_logger(self.zaznam)
+            self.zaznam = None
+
+        print(f"Rezim hledani: {self.konfigurace['rezim']}")
 
         ulohy = priprav_ulohy(self.konfigurace)
         self.beh.set()
@@ -236,7 +267,7 @@ class RizeniVypoctu:
         self.stavy.clear()
         self.vysledky = []
         self.slozka_vysledku = None
-
+        self.bez_uloh = False
         self.limity.clear()
         self.limity.update({
             "nalezeno": 0,
@@ -244,25 +275,13 @@ class RizeniVypoctu:
             "duvod": "",
         })
 
-        if not ulohy:
-            duvod = (
-                    nedostatek_personalu(self.konfigurace)
-                    or "Prvni sluzbu nelze obsadit"
-            )
-            print(f"Bez reseni: {duvod}. Pocet rozpisu: 0.")
-            return
-
         nazev_behu = (
             datetime.now().strftime("%Y%m%d_%H%M%S")
             + "_"
             + uuid4().hex[:8]
         )
 
-        slozka = (
-            Path(__file__).resolve().parent.parent
-            / "vystupy"
-            / nazev_behu
-        )
+        slozka = self.slozka_vystupu / nazev_behu
         slozka.mkdir(parents=True, exist_ok=False)
         self.slozka_vysledku = slozka
 
@@ -285,6 +304,20 @@ class RizeniVypoctu:
             )
 
         print(f"Vysledky tohoto behu: {slozka}")
+
+        if not ulohy:
+            self.bez_uloh = True
+
+            duvod = (
+                nedostatek_personalu(self.konfigurace)
+                or "Prvni sluzbu nelze obsadit"
+            )
+
+            self.zaznam.info(
+                "Bez reseni: %s. Pocet rozpisu: 0.", duvod
+            )
+            print(f"Bez reseni: {duvod}. Pocet rozpisu: 0.")
+            return
 
         pocet = min(self.konfigurace["pocet_procesu"], len(ulohy))
 
@@ -332,7 +365,11 @@ class RizeniVypoctu:
 
     def vypis_stav(self):
         if not self.vysledky:
-            print("Neni spusten zadny vypocet.")
+            if self.bez_uloh:
+                print("Prohledany vsechny moznosti. Pocet rozpisu: 0")
+            else:
+                print("Neni spusten zadny vypocet.")
+
             return
 
         for cislo, stav in sorted(dict(self.stavy).items()):
@@ -395,7 +432,7 @@ class RizeniVypoctu:
         self.vysledky = []
         self.stavy.clear()
         self.slozka_vysledku = None
-
+        self.bez_uloh = False
         self.limity.clear()
         self.limity.update({
             "nalezeno": 0,
@@ -407,6 +444,9 @@ class RizeniVypoctu:
         self.beh.set()
 
     def vrat_nejlepsi(self):
+        if self.bez_uloh:
+            return None
+
         if not self.vysledky:
             raise ValueError("Nejdrive spust vypocet.")
 
@@ -433,6 +473,9 @@ class RizeniVypoctu:
     def exportuj(self, cislo):
         if type(cislo) is not int or cislo < 1:
             raise ValueError("Cislo rozpisu musi byt kladne cele cislo.")
+
+        if self.bez_uloh:
+            raise ValueError("Nebyl nalezen zadny rozpis k exportu.")
 
         if self.slozka_vysledku is None or not self.vysledky:
             raise ValueError("Nejdrive spust vypocet.")

@@ -23,7 +23,11 @@ def main():
         print(f"Konfiguraci nelze nacist: {chyba}")
         return
 
-    rizeni = RizeniVypoctu(konfigurace)
+    try:
+        rizeni = RizeniVypoctu(konfigurace)
+    except (OSError, RuntimeError) as chyba:
+        print(f"Nelze pripravit vypocetni procesy: {chyba}")
+        return
     bezi = True
 
     def zobraz_vysledky():
