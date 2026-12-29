@@ -5,6 +5,7 @@ from pravidla import (
     skupina_vyhovuje,
     minima_splnena,
     pozadovany_pocet,
+    minima_dosazitelna,
 )
 
 
@@ -19,6 +20,9 @@ def najdi_rozpisy(
             kontrola()
 
         index_sluzby = len(rozpis)
+
+        if not minima_dosazitelna(rozpis, konfigurace):
+            return
 
         if index_sluzby == pocet_sluzeb:
             if minima_splnena(rozpis, konfigurace):

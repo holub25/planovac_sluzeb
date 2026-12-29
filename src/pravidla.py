@@ -132,6 +132,53 @@ def minima_splnena(rozpis, konfigurace):
 
     return True
 
+def minima_dosazitelna(rozpis, konfigurace):
+    dny = konfigurace["dny"]
+
+    for pravidlo in konfigurace["limity_sluzeb"]:
+        if pravidlo["min"] == 0:
+            continue
+
+        lekar = pravidlo["lekar"]
+
+        pocet = spocitej_sluzby(
+            lekar,
+            rozpis,
+            dny,
+            pravidlo["od"],
+            pravidlo["do"],
+            pravidlo["typ"],
+        )
+
+        if pocet >= pravidlo["min"]:
+            continue
+
+        uz_pracoval = {
+            index // 2
+            for index, skupina in enumerate(rozpis)
+            if lekar in skupina
+        }
+
+        zbyvajici_dny = set()
+
+        for index in range(len(rozpis), len(dny) * 2):
+            index_dne = index // 2
+            typ = "nocni" if index % 2 == 1 else "denni"
+
+            if index_dne in uz_pracoval:
+                continue
+
+            if pravidlo["typ"] not in ("vse", typ):
+                continue
+
+            if pravidlo["od"] <= dny[index_dne] <= pravidlo["do"]:
+                zbyvajici_dny.add(index_dne)
+
+        if pocet + len(zbyvajici_dny) < pravidlo["min"]:
+            return False
+
+    return True
+
 def pozadovany_pocet(den, typ_sluzby, konfigurace):
     for zmena in konfigurace["zmeny_obsazeni"]:
         if zmena["od"] <= den <= zmena["do"]:
