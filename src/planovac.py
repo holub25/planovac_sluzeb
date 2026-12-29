@@ -31,7 +31,7 @@ def main():
 
     rizeni = RizeniVypoctu(konfigurace)
 
-    print("Prikazy: start, stav, vysledky, export, pauza, pokracuj, nacist, restart, konec")
+    print("Prikazy: start, stav, vysledky, nejlepsi, export, pauza, pokracuj, nacist, restart, konec")
 
     try:
         while True:
@@ -94,6 +94,26 @@ def main():
                 print("Nova konfigurace byla nactena.")
                 print("Pro zahajeni noveho vypoctu zadej start.")
 
+            elif prikaz == "nejlepsi":
+                try:
+                    nejlepsi = rizeni.vrat_nejlepsi()
+                except Exception as chyba:
+                    print(f"Nejlepsi rozpis nelze zobrazit: {chyba}")
+                    continue
+
+                if nejlepsi is None:
+                    print("Nebyl nalezen zadny platny rozpis.")
+                else:
+                    print(
+                        "Nejvyssi skore mezi ulozenymi rozpisy: "
+                        f"{nejlepsi['skore']}"
+                    )
+                    vypis_rozpis(
+                        nejlepsi["cislo"],
+                        nejlepsi["rozpis"],
+                        konfigurace["dny"],
+                    )
+
             elif prikaz == "export":
                 try:
                     cislo = int(input("Cislo rozpisu: "))
@@ -110,7 +130,7 @@ def main():
 
             else:
                 print("Neznamy prikaz.")
-                print("Pouzij: start, stav, vysledky, export, pauza, pokracuj, nacist, restart, konec")
+                print("Pouzij: start, stav, vysledky, nejlepsi, export, pauza, pokracuj, nacist, restart, konec")
 
     except (KeyboardInterrupt, EOFError):
         print("\nUkoncuji aplikaci.")

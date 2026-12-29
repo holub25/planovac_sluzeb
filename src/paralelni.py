@@ -10,6 +10,7 @@ from hledani import najdi_rozpisy
 from pravidla import pozadovany_pocet
 from zaznamy import vytvor_logger, zavri_logger
 from vystup import vytvor_export
+from pravidla import ohodnot_rozpis
 
 class UkonceniHledani(Exception):
     pass
@@ -34,6 +35,7 @@ def spocitej_vetev(
     uzly = 0
     priklad = None
     cislo_prikladu = None
+    nejlepsi = None
     zaznam = None
     posledni_hlaseni = time.monotonic()
     pid = os.getpid()
@@ -125,6 +127,7 @@ def spocitej_vetev(
                 prvni_lekar=prvni_lekar,
         ):
             over_ukonceni()
+            skore = ohodnot_rozpis(rozpis, konfigurace)
 
             with zamek:
                 if konec.is_set():
@@ -140,6 +143,7 @@ def spocitej_vetev(
                 zaznam_rozpisu = {
                     "cislo": limity["nalezeno"] + 1,
                     "rozpis": rozpis,
+                    "skore": skore,
                 }
 
                 soubor.write(
@@ -153,6 +157,9 @@ def spocitej_vetev(
                 if priklad is None:
                     priklad = rozpis
                     cislo_prikladu = zaznam_rozpisu["cislo"]
+
+                if nejlepsi is None or skore > nejlepsi["skore"]:
+                    nejlepsi = zaznam_rozpisu
 
                 if konfigurace["rezim"] == "limit":
                     if limity["nalezeno"] >= konfigurace["limit_reseni"]:
@@ -192,6 +199,7 @@ def spocitej_vetev(
         "pocet": pocet,
         "priklad": priklad,
         "cislo_prikladu": cislo_prikladu,
+        "nejlepsi": nejlepsi,
     }
 
 
@@ -390,6 +398,30 @@ class RizeniVypoctu:
 
         self.konec.clear()
         self.beh.set()
+
+    def vrat_nejlepsi(self):
+        if not self.vysledky:
+            raise ValueError("Nejdrive spust vypocet.")
+
+        if not all(vysledek.done() for vysledek in self.vysledky):
+            raise ValueError("Nejlepsi rozpis zobraz po dokonceni vypoctu.")
+
+        nejlepsi = None
+
+        for vysledek in self.vysledky:
+            kandidat = vysledek.result()["nejlepsi"]
+
+            if kandidat is None:
+                continue
+
+            if nejlepsi is None:
+                nejlepsi = kandidat
+            elif (kandidat["skore"], -kandidat["cislo"]) > (
+                nejlepsi["skore"], -nejlepsi["cislo"]
+            ):
+                nejlepsi = kandidat
+
+        return nejlepsi
 
     def exportuj(self, cislo):
         if type(cislo) is not int or cislo < 1:

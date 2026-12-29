@@ -1,19 +1,11 @@
 {
-  "lekari": ["Adam", "Barbora", "Cyril", "Dana"],
-  "datum_od": "2027-01-08",
-  "pocet_dnu": 2,
-  "obsazeni": {
-    "denni": 2,
-    "nocni": 2
-  },
-  "pocet_procesu": 2,
+  "lekari": ["Adam", "Barbora"],
+  "datum_od": "2027-01-04",
+  "pocet_dnu": 1,
+  "pocet_procesu": 1,
   "rezim": "vse",
-  "omezeni_dvojic": [
-  {
-    "lekari": ["Adam", "Barbora"],
-    "povolene_dny": [],
-    "od": "2027-01-09",
-    "do": "2027-01-09"
-  }
-]
+  "preference": {
+  "Adam": "nocni",
+  "Barbora": "denni"
+}
 }

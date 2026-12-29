@@ -227,6 +227,7 @@ def nacti_konfiguraci(cesta):
     over_pravidla_rad(konfigurace)
     over_sluzby_v_obdobi(konfigurace)
     over_omezeni_dvojic(konfigurace)
+    over_preference(konfigurace)
 
     return konfigurace
 
@@ -446,3 +447,18 @@ def over_omezeni_dvojic(konfigurace):
         })
 
     konfigurace["omezeni_dvojic"] = overene
+
+def over_preference(konfigurace):
+    preference = konfigurace.get("preference", {})
+
+    if not isinstance(preference, dict):
+        raise ValueError("Preference musi byt JSON objekt.")
+
+    for lekar, typ in preference.items():
+        if lekar not in konfigurace["lekari"]:
+            raise ValueError(f"Neznamy lekar v preferencich: {lekar}")
+
+        if typ not in ("denni", "nocni"):
+            raise ValueError("Preference musi byt denni nebo nocni.")
+
+    konfigurace["preference"] = preference

@@ -28,6 +28,7 @@ nastavenim. Soubor konfigurace znovu nenacita.
 - vysledky: zobrazi jeden ukazkovy rozpis z kazde dokoncene
   vetve, ktera nasla reseni.
 - pauza: pozada pracovniky o pozastaveni.
+- nejlepsi: zobrazi ulozeny rozpis s nejvyssim skore preferenci.
 - pokracuj: obnovi pozastavenou praci.
 - nacist: overi a nacte zmenenou konfiguraci.
 - restart: ukonci aktualni hledani a spusti nove od zacatku.
@@ -197,6 +198,27 @@ Test: ctyri lekari, patek a sobota, obsazeni 2+2.
 | Spolecne pouze o vikendu | 24 | 24 |
 | Spolecne ani jeden den | 16 | 16 |
 | Zakaz pouze v sobotu | 24 | 24 |
+
+### Nezavazne preference
+
+Preference prirazuji lekarum uprednostnovany typ sluzby:
+denni nebo nocni.
+
+Kazde prirazeni odpovidajici preferenci prida rozpisu
+jeden bod. Ostatni prirazeni maji nula bodu.
+Preference nevyrazuji jinak platne rozpisy.
+
+Prikaz nejlepsi po dokonceni vypoctu zobrazi rozpis
+s nejvyssim skore mezi ulozenymi vysledky.
+Pri shode vybere rozpis s nizsim cislem.
+
+Pri limitu poctu vysledku nebo casovem limitu nemusi jit
+o nejlepsi existujici rozpis, protoze hledani nebylo uplne.
+
+Overeni: dva lekari, jeden den, dva platne rozpisy.
+Pri preferenci Adam denni a Barbora nocni byl vybran
+odpovidajici rozpis se skore 2. Po prohozeni preferenci
+byl vybran opacny rozpis, opet se skore 2.
 
 ## Export rozpisu a prehled vytizeni
 

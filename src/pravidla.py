@@ -189,3 +189,15 @@ def povolene_sluzby_pro_den(lekar, den, konfigurace):
     return konfigurace["povolene_sluzby"].get(
         lekar, ["denni", "nocni"]
     )
+
+def ohodnot_rozpis(rozpis, konfigurace):
+    skore = 0
+
+    for index, skupina in enumerate(rozpis):
+        typ = "nocni" if index % 2 == 1 else "denni"
+
+        for lekar in skupina:
+            if konfigurace["preference"].get(lekar) == typ:
+                skore += 1
+
+    return skore
