@@ -224,6 +224,7 @@ def nacti_konfiguraci(cesta):
     over_skupinova_pravidla(konfigurace)
     over_limity_sluzeb(konfigurace)
     over_promenne_obsazeni(konfigurace)
+    over_pravidla_rad(konfigurace)
 
     return konfigurace
 
@@ -320,3 +321,21 @@ def over_promenne_obsazeni(konfigurace):
 
     konfigurace["obsazeni_vikend"] = vikend
     konfigurace["zmeny_obsazeni"] = zmeny
+
+def over_pravidla_rad(konfigurace):
+    for polozka in ("max_dnu_po_sobe", "max_nocnich_po_sobe"):
+        pravidla = konfigurace.get(polozka, {})
+
+        if not isinstance(pravidla, dict):
+            raise ValueError(f"Polozka '{polozka}' musi byt JSON objekt.")
+
+        for lekar, maximum in pravidla.items():
+            if lekar not in konfigurace["lekari"]:
+                raise ValueError(f"Neznamy lekar v '{polozka}': {lekar}")
+
+            if type(maximum) is not int or maximum < 1:
+                raise ValueError(
+                    f"Maximum v '{polozka}' musi byt kladne cele cislo."
+                )
+
+        konfigurace[polozka] = pravidla

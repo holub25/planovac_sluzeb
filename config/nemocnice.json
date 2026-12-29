@@ -1,23 +1,11 @@
 {
-  "lekari": ["Adam", "Barbora", "Cyril", "Dana"],
-  "datum_od": "2027-01-08",
-  "pocet_dnu": 2,
+  "lekari": ["Adam", "Barbora", "Cyril"],
+  "datum_od": "2027-01-04",
+  "pocet_dnu": 3,
   "obsazeni": {
     "denni": 1,
     "nocni": 1
   },
-  "obsazeni_vikend": {
-    "denni": 2,
-    "nocni": 2
-  },
-  "zmeny_obsazeni": [
-  {
-    "od": "2027-01-09",
-    "do": "2027-01-09",
-    "denni": 3,
-    "nocni": 1
-  }
-],
   "nedostupnost": {},
   "odpocinek_po_nocni": false,
   "povolene_sluzby": {},
@@ -33,5 +21,7 @@
   },
   "doprovod": {},
   "neslucitelni": [],
-  "limity_sluzeb": []
+  "limity_sluzeb": [],
+  "max_dnu_po_sobe": {},
+  "max_nocnich_po_sobe": {}
 }

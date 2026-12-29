@@ -107,6 +107,27 @@ Ctyri lekari, patek a sobota, odpocinek po nocni vypnuty.
 Konkretni zmena obsazeni ma prednost pred vikendovym
 i beznym nastavenim. Obdobi zmen se nesmeji prekryvat.
 
+### Sluzby za sebou
+
+Nastaveni max_dnu_po_sobe omezuje pocet pracovnich dnu
+za sebou pro jednotlive lekare.
+
+Nastaveni max_nocnich_po_sobe omezuje pocet nocnich sluzeb
+v sousednich dnech.
+
+Pravidla zohlednuji pouze planovane obdobi.
+Sluzby pred jeho zacatkem aplikace nezna.
+
+Test: tri lekari, tri dny, obsazeni 1+1,
+odpocinek po nocni vypnuty.
+
+| Pravidla pro Adama | Ocekavano | Pozorovano |
+|---|---:|---:|
+| Bez omezeni rad | 216 | 216 |
+| Nejvyse dva pracovni dny za sebou | 152 | 152 |
+| Nejvyse jedna nocni za sebou | 176 | 176 |
+| Obe omezeni soucasne | 136 | 136 |
+
 ## Export rozpisu a prehled vytizeni
 
 Po dokonceni hledani lze prikazem export vybrat cislo

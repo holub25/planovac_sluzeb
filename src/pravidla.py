@@ -29,6 +29,9 @@ def muze_slouzit(lekar, index_sluzby, rozpis, konfigurace):
         if not je_nocni and index_dne > 0 and lekar in rozpis[-1]:
             return False
 
+    if not dodrzuje_rady(lekar, index_sluzby, rozpis, konfigurace):
+        return False
+
     return maximum_dovoluje(
         lekar, index_sluzby, rozpis, konfigurace
     )
@@ -118,3 +121,49 @@ def pozadovany_pocet(den, typ_sluzby, konfigurace):
         return konfigurace["obsazeni_vikend"][typ_sluzby]
 
     return konfigurace["obsazeni"][typ_sluzby]
+
+def delka_predchozi_rady(lekar, index_dne, rozpis, jen_nocni):
+    pocet = 0
+
+    for den in range(index_dne - 1, -1, -1):
+        denni = rozpis[den * 2]
+        nocni = rozpis[den * 2 + 1]
+
+        if jen_nocni:
+            pracoval = lekar in nocni
+        else:
+            pracoval = lekar in denni or lekar in nocni
+
+        if not pracoval:
+            break
+
+        pocet += 1
+
+    return pocet
+
+
+def dodrzuje_rady(lekar, index_sluzby, rozpis, konfigurace):
+    index_dne = index_sluzby // 2
+
+    maximum = konfigurace["max_dnu_po_sobe"].get(lekar)
+
+    if maximum is not None:
+        predchozi = delka_predchozi_rady(
+            lekar, index_dne, rozpis, jen_nocni=False
+        )
+
+        if predchozi >= maximum:
+            return False
+
+    je_nocni = index_sluzby % 2 == 1
+    maximum_noci = konfigurace["max_nocnich_po_sobe"].get(lekar)
+
+    if je_nocni and maximum_noci is not None:
+        predchozi = delka_predchozi_rady(
+            lekar, index_dne, rozpis, jen_nocni=True
+        )
+
+        if predchozi >= maximum_noci:
+            return False
+
+    return True
