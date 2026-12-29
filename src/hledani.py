@@ -64,7 +64,7 @@ def najdi_rozpisy(
             if kontrola is not None:
                 kontrola(False)
 
-            if not skupina_vyhovuje(skupina, typ, konfigurace):
+            if not skupina_vyhovuje(skupina, typ, konfigurace, den):
                 continue
 
             rozpis.append(skupina)

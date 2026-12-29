@@ -34,7 +34,7 @@ def muze_slouzit(lekar, index_sluzby, rozpis, konfigurace):
         lekar, index_sluzby, rozpis, konfigurace
     )
 
-def skupina_vyhovuje(skupina, typ_sluzby, konfigurace):
+def skupina_vyhovuje(skupina, typ_sluzby, konfigurace, den):
     kvalifikace = konfigurace["kvalifikace"]
     pozadovane = konfigurace["pozadovane_kvalifikace"][typ_sluzby]
 
@@ -55,6 +55,18 @@ def skupina_vyhovuje(skupina, typ_sluzby, konfigurace):
     for prvni, druhy in konfigurace["neslucitelni"]:
         if prvni in skupina and druhy in skupina:
             return False
+
+    for pravidlo in konfigurace["omezeni_dvojic"]:
+        if not pravidlo["od"] <= den <= pravidlo["do"]:
+            continue
+
+        prvni, druhy = pravidlo["lekari"]
+
+        if prvni in skupina and druhy in skupina:
+            den_tydne = date.fromisoformat(den).weekday()
+
+            if den_tydne not in pravidlo["povolene_dny"]:
+                return False
 
     return True
 

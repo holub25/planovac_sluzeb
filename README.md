@@ -177,6 +177,27 @@ Vysledek: 1 test, OK.
 Byla take rucne overena shoda cisla zobrazene ukazky
 s cislem pouzitym pri exportu.
 
+### Podminene vztahy lekaru
+
+Omezeni_dvojic urcuje dvojici lekaru a povolene dny
+jejich spolecne sluzby: pondeli 0 az nedele 6.
+
+Volitelne od a do omezuji platnost pravidla na obdobi.
+Bez nich pravidlo plati pro cele planovane obdobi.
+Prazdne povolene_dny zakazuji spolecnou sluzbu v danem obdobi.
+
+Pravidlo spolecnou sluzbu nevyzaduje.
+Nerusi ostatni omezeni ani uplny zakaz v neslucitelni.
+
+Test: ctyri lekari, patek a sobota, obsazeni 2+2.
+
+| Omezeni Adama a Barbory | Ocekavano | Pozorovano |
+|---|---:|---:|
+| Bez omezeni | 36 | 36 |
+| Spolecne pouze o vikendu | 24 | 24 |
+| Spolecne ani jeden den | 16 | 16 |
+| Zakaz pouze v sobotu | 24 | 24 |
+
 ## Export rozpisu a prehled vytizeni
 
 Po dokonceni hledani lze prikazem export vybrat cislo

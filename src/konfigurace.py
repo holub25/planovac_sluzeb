@@ -226,6 +226,7 @@ def nacti_konfiguraci(cesta):
     over_promenne_obsazeni(konfigurace)
     over_pravidla_rad(konfigurace)
     over_sluzby_v_obdobi(konfigurace)
+    over_omezeni_dvojic(konfigurace)
 
     return konfigurace
 
@@ -390,3 +391,58 @@ def over_sluzby_v_obdobi(konfigurace):
         overene.append(pravidlo)
 
     konfigurace["povolene_sluzby_v_obdobi"] = pravidla
+
+def over_omezeni_dvojic(konfigurace):
+    pravidla = konfigurace.get("omezeni_dvojic", [])
+
+    if not isinstance(pravidla, list):
+        raise ValueError("Omezeni dvojic musi byt seznam.")
+
+    overene = []
+
+    for pravidlo in pravidla:
+        if not isinstance(pravidlo, dict):
+            raise ValueError("Omezeni dvojice musi byt JSON objekt.")
+
+        dvojice = pravidlo.get("lekari")
+
+        if not isinstance(dvojice, list) or len(dvojice) != 2:
+            raise ValueError("Dvojice musi obsahovat dva lekare.")
+
+        prvni, druhy = dvojice
+
+        if (
+            prvni not in konfigurace["lekari"]
+            or druhy not in konfigurace["lekari"]
+        ):
+            raise ValueError("Omezeni dvojice obsahuje neznameho lekare.")
+
+        if prvni == druhy:
+            raise ValueError("Dvojice musi obsahovat ruzne lekare.")
+
+        dny = pravidlo.get("povolene_dny")
+
+        if not isinstance(dny, list):
+            raise ValueError("Povolene dny dvojice musi byt seznam.")
+
+        for den in dny:
+            if type(den) is not int or not 0 <= den <= 6:
+                raise ValueError("Den tydne musi byt cele cislo od 0 do 6.")
+
+        od = pravidlo.get("od", konfigurace["dny"][0])
+        do = pravidlo.get("do", konfigurace["dny"][-1])
+
+        if od not in konfigurace["dny"] or do not in konfigurace["dny"]:
+            raise ValueError("Obdobi dvojice musi lezet v planovanem obdobi.")
+
+        if od > do:
+            raise ValueError("Zacatek obdobi dvojice nesmi byt po konci.")
+
+        overene.append({
+            "lekari": dvojice,
+            "povolene_dny": dny,
+            "od": od,
+            "do": do,
+        })
+
+    konfigurace["omezeni_dvojic"] = overene
