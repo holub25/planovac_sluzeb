@@ -271,6 +271,14 @@ py test/test_reakce.py
 
 Ověřuje reakci na zastavení i během zamítání neplatných skupin. Výsledek při provedené kontrole: 1 test, OK. Výše uvedené ruční kontroly nejsou vydávány za výsledky další automatické sady.
 
+Automaticke testy zakladnich pravidel:
+
+    py test/test_pravidla.py
+
+Kontroluji uplnost maleho prikladu, odpocinek po nocni,
+nedostatek lekaru, limit dennich sluzeb a duplicitni jmena.
+Vysledek provedene kontroly: 5 testu, OK.
+
 ## Autorství, závislosti a historie
 
 Kód a dokumentace vznikaly postupně s pomocí asistenta ChatGPT. Za převzatou podobu, ověření a schopnost vysvětlit kód odpovídá autor.
